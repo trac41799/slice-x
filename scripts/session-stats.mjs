@@ -12,10 +12,16 @@ export function summarizeMetrics(entries, { session = null } = {}) {
   let contextSaved = 0;
   let contextRaw = 0;
   let contextView = 0;
+  let compactionStarts = 0;
+  let compactions = 0;
   for (const entry of entries ?? []) {
     if (entry?.tool) {
       if (session && entry.sessionID && entry.sessionID !== session) continue;
       toolEntries.push(entry);
+    } else if (entry?.event === "compacting" || entry?.event === "compacted") {
+      if (session && entry.sessionID && entry.sessionID !== session) continue;
+      if (entry.event === "compacting") compactionStarts += 1;
+      else compactions += 1;
     } else if (entry?.savedTokens !== undefined) {
       contextSaved += Number(entry.savedTokens) || 0;
       contextRaw += Number(entry.rawTokens) || 0;
@@ -54,6 +60,8 @@ export function summarizeMetrics(entries, { session = null } = {}) {
     contextRaw,
     contextView,
     contextPct: contextRaw ? contextSaved / contextRaw : 0,
+    compactionStarts,
+    compactions,
   };
 }
 
@@ -156,6 +164,13 @@ function printSummary(result) {
       `context policy: saved ${num(result.contextSaved)} of ${num(result.contextRaw)} (${pct(result.contextPct)})`,
     );
   }
+  console.log(
+    result.compactions
+      ? `compactions: ${num(result.compactions)} finished (${num(result.compactionStarts)} started)`
+      : `compactions: none recorded (${
+          result.compactionStarts ? `${num(result.compactionStarts)} started, not finished` : "auto triggers near the model context limit; /compact forces one"
+        })`,
+  );
   const tools = Object.entries(result.byTool).sort((a, b) => b[1].calls - a[1].calls);
   if (tools.length) {
     console.log("by tool:");

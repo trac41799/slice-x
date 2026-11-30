@@ -104,7 +104,7 @@ waits for a lean harness.
 
 ```bash
 npm install
-npm test            # 149 unit, contract, BDD, adapter, and eval tests
+npm test            # 150 unit, contract, BDD, adapter, and eval tests
 npm run measure:surface
 node scripts/check.mjs
 ```
