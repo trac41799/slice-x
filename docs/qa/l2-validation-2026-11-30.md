@@ -72,6 +72,14 @@ higher (122,667 vs 43,263) but still **−64.5%** against its bare baseline. The
 six replication runs total **424,938 vs 2,171,000 bare (−80.4%)**. The primary
 **−82.2%** is therefore conservative, not a single lucky draw.
 
+## No-`sqz` sensitivity
+
+The bare baseline includes the user's global `sqz` plugin. To rule out the
+compressor as the cause, `anchor-case` r1 was rerun with bare `--pure`
+(no external plugins): **444,093 tokens, 7 steps, accepted**. The primary L2 row
+is 92,634 (**−79.1%**) and the replication row is 73,011 (**−83.6%**). The win
+is the lean surface, not the removed plugin.
+
 ## Why this is not the L1 result
 
 L1 (the plugin) reduced only **7.3% total** and **3.6% per step** on 15 pairs,
