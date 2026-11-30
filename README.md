@@ -72,10 +72,11 @@ preservation contract into native compaction. It does **not** implement Code
 Mode; OpenCode's plugin API cannot hide built-in tool schemas. The paired pilot
 measured 4/4 acceptance in both arms, **6.3% fewer total context tokens**, and
 52.0% fewer working-set tokens (diagnostic). The real-repo gate (5 regressions
-in `optcompact`, 10 pairs) kept acceptance; the +4.4% total delta on nine
-complete pairs was **92.6% two extra steps**, with no detectable per-step effect
-(CI spans zero). L1 is quality-preserving, not an efficiency mechanism on real
-repositories.
+in `optcompact`, 10 pairs) kept acceptance in every completed run. The first two
+A/Bs could not attribute efficiency: one reused directories across repeats, the
+other loaded the global `sqz` compressor only in the plugin arm. Both runners
+now keep the same harness, and the isolated rerun (`isolated-2026-11-30`) decides
+the efficiency question. L1 is quality-preserving until then.
 [docs/11-conformance.md](docs/11-conformance.md) states the level.
 
 The X-plane primitives for a future L2 harness are in place:

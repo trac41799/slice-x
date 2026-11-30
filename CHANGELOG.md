@@ -20,9 +20,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - `docs/qa/spec-review-2026-11-30.md`: critic findings and dispositions.
 - Real-repo zero-degradation gate (`npm run real:validate`): 5 reversible
   regressions in `optcompact` v0.5.0, hidden tests, tests-unchanged check,
-  paired bare/plugin arms. 10/10 pairs accepted after one infrastructure rerun;
-  total context +4.4% on the nine complete pairs, 92.6% of it step count, with
-  no detectable per-step effect (`docs/qa/real-validation-2026-11-30.md`,
+  paired arms. 10/10 pairs accepted in every completed run. Efficiency is not
+  attributed: directory reuse and a global `sqz` compressor loaded into one arm
+  invalidated the first two A/Bs; an isolated rerun keeps the same harness in
+  both arms (`docs/qa/real-validation-2026-11-30.md`,
   `docs/qa/rca-real-token-2026-11-30.md`).
 
 ### Changed

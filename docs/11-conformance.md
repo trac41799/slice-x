@@ -42,8 +42,9 @@ harness.
 ## Real-repo evidence
 
 `docs/qa/real-validation-2026-11-30.md`: 5 reversible regressions in
-`optcompact` v0.5.0, 2 repeats, 2 arms. Plugin and bare both accepted 10/10
-pairs; no degradation. Total context rose 4.4% on the nine complete pairs, but
-92.6% of that was two extra steps and equal-step pairs averaged −0.3% (CI spans
-zero). L1 carries no efficiency claim on real repositories;
-`docs/qa/rca-real-token-2026-11-30.md` has the attribution.
+`optcompact` v0.5.0. Plugin and bare both accepted 10/10 pairs in every
+completed run; no degradation. The first two A/Bs could not attribute efficiency
+(directory reuse, then a global `sqz` compressor loaded only in one arm). The
+isolated rerun keeps the same harness in both arms; no L1 efficiency claim until
+it reports a step-matched CI excluding zero. Attribution:
+`docs/qa/rca-real-token-2026-11-30.md`.
