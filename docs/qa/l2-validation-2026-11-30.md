@@ -64,6 +64,14 @@ per-step difference.
 **282,072 → 50,751 (−82.0%)**, accepted. It uses a different bare draw; the
 primary baseline is the isolated run above.
 
+## Replication
+
+A second independent L2 run per task (the `full-l2f` set) accepted all six pairs
+it covered. Five were lower than the primary; `fidelity-negative-ratio` r2 was
+higher (122,667 vs 43,263) but still **−64.5%** against its bare baseline. The
+six replication runs total **424,938 vs 2,171,000 bare (−80.4%)**. The primary
+**−82.2%** is therefore conservative, not a single lucky draw.
+
 ## Why this is not the L1 result
 
 L1 (the plugin) reduced only **7.3% total** and **3.6% per step** on 15 pairs,
