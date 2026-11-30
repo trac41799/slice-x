@@ -46,6 +46,9 @@ test("parseRun sums provider context tokens and output", () => {
   assert.equal(parsed.toolCalls, 1);
   assert.equal(parsed.steps, 2);
   assert.equal(parsed.finalText, "DONE");
+  assert.equal(parsed.baselineTokens, 52000);
+  assert.equal(parsed.fixedTokens, 104000);
+  assert.equal(parsed.workingTokens, 200);
 });
 
 test("summarize reports acceptance and context per accepted task", () => {
@@ -62,6 +65,8 @@ test("summarize reports acceptance and context per accepted task", () => {
   assert.equal(summary.bare.contextTokens, 1500);
   assert.equal(summary.plugin.contextTokens, 1100);
   assert.equal(summary.contextReduction, (1500 - 1100) / 1500);
+  assert.equal(summary.bare.workingTokens, 1500);
+  assert.equal(summary.plugin.workingTokens, 1100);
   assert.equal(summary.nonInferior, true);
 });
 
@@ -74,6 +79,7 @@ test("the report states the decision, the totals, and the caveats", () => {
   assert.match(text, /Pilot/);
   assert.match(text, /test\/model/);
   assert.match(text, /Context reduction/);
+  assert.match(text, /working-set reduction/);
   assert.match(text, /directional/i);
   assert.match(text, /\| a \|/);
 });

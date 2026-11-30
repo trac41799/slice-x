@@ -16,8 +16,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - `docs/spec/runtime.spec.md` and `docs/plan/runtime-plan.md` (SDD artifacts).
 - 81 tests: unit, schema conformance, BDD acceptance, adapter integration.
 - `npm test` / `npm run check` scripts and a CI test job.
-- OpenCode pilot: 4/4 acceptance both arms, 6.3% context reduction
-  (`docs/qa/pilot-2026-11-30.md`).
+- OpenCode pilot: 4/4 acceptance both arms, 6.3% overall context reduction and
+  52.0% working-set reduction (`docs/qa/pilot-2026-11-30.md`).
 - ADR-0011 (tool-boundary reduction) and ADR-0012 (baseline-adjusted occupancy).
 - Terminal-Bench 4.0 attempt and its Docker/WSL blocker
   (`docs/qa/terminal-bench.md`).

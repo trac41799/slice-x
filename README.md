@@ -70,8 +70,8 @@ Start here:
 optcompact scheduler is an optional driver; static thresholds are the fallback.
 The OpenCode adapter reduces tool results at the source and injects the
 preservation contract into native compaction. The pilot measured 4/4 acceptance
-in both arms with 6.3% fewer context tokens
-([docs/qa/pilot-2026-11-30.md](docs/qa/pilot-2026-11-30.md)).
+in both arms with 6.3% fewer overall context tokens and 52.0% fewer working-set
+tokens ([docs/qa/pilot-2026-11-30.md](docs/qa/pilot-2026-11-30.md)).
 
 ## Install and run
 
