@@ -157,6 +157,7 @@ const required = [
   "docs/integrations/opencode.md",
   "docs/qa/pilot-2026-11-30.md",
   "docs/qa/spec-review-2026-11-30.md",
+  "docs/qa/real-validation-2026-11-30.md",
   "docs/qa/terminal-bench.md",
   "docs/adr/0011-opencode-tool-boundary.md",
   "docs/adr/0012-baseline-adjusted-occupancy.md",
@@ -215,6 +216,10 @@ const required = [
   "packages/opencode/src/plugin.js",
   "packages/opencode/src/reduce.js",
   "packages/eval/package.json",
+  "packages/eval/src/index.js",
+  "packages/eval/src/real-fixtures.js",
+  "packages/eval/src/real-runner.js",
+  "packages/eval/src/real-cli.js",
   "scripts/test.mjs",
 ];
 

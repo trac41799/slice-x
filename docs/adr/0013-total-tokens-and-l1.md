@@ -46,3 +46,13 @@ crashed the next request. The adapter is therefore L1, not Code Mode.
   adapter can enforce, not what the library contains.
 - **Wait for a perfect harness before shipping anything.** The L1 adapter has
   measured value and an honest scope.
+
+## Addendum — real-repo gate (2026-11-30)
+
+The real-repo gate (`docs/qa/real-validation-2026-11-30.md`) tested 5 reversible
+regressions in `optcompact` v0.5.0, 2 repeats, 2 arms. Acceptance did not
+degrade (10/10 pairs after an OpenCode infrastructure rerun), but total context
+rose 4.4% on the nine complete pairs: only 2 of 58 tool calls crossed the
+reduction threshold, and trajectory variance outweighed the 17.6K tokens saved.
+The synthetic −6.3% does not transfer to this set. Efficiency at L1 remains
+unproven on real repositories; the gate and the capability level stand.

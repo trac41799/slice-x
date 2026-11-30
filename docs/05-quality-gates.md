@@ -80,6 +80,26 @@ not point estimates. Use McNemar for pass/fail and bootstrap for rubric scores.
 Run the smoke tier on every policy or prompt change; run the release tier on
 every model upgrade and at release.
 
+### Real-repo zero-degradation gate
+
+Synthetic tasks prove the policy; real repositories prove it survives real code.
+The gate uses a working project with an existing suite, a fresh copy per run, a
+behavioral regression, and a hidden acceptance test the agent never sees.
+
+| Rule | Requirement |
+|---|---|
+| Tasks | ≥5 real tasks, each a reversible regression in real source |
+| Repeats | ≥2 per task per arm, paired |
+| Worktree | fresh copy; no source-repo mutation; no `.git` |
+| Public suite | project tests green after the change |
+| Hidden test | green after the change |
+| Tests unchanged | agent cannot edit the test tree |
+| Zero degradation | plugin acceptance is never below bare on any pair |
+| Report | total tokens, fixed/working split, steps, cost, per-pair result |
+
+This is a regression gate, not a proof of zero degradation for all tasks. A
+single plugin failure where bare passes blocks the claim.
+
 ## Gate 5 — Needle regression suite
 
 Synthetic tasks that plant information early and require it late.

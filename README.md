@@ -71,7 +71,10 @@ adapter is **L1**: it reduces tool results at the source and injects the
 preservation contract into native compaction. It does **not** implement Code
 Mode; OpenCode's plugin API cannot hide built-in tool schemas. The paired pilot
 measured 4/4 acceptance in both arms, **6.3% fewer total context tokens**, and
-52.0% fewer working-set tokens (diagnostic).
+52.0% fewer working-set tokens (diagnostic). The real-repo gate (5 regressions
+in `optcompact`, 10 pairs) kept acceptance but did **not** save tokens: +4.4%
+total context on the nine complete pairs. Efficiency at L1 is unproven on real
+repositories; the quality gate passed.
 [docs/11-conformance.md](docs/11-conformance.md) states the level.
 
 The X-plane primitives for a future L2 harness are in place:
@@ -84,7 +87,7 @@ waits for a lean harness.
 
 ```bash
 npm install
-npm test            # 109 unit, contract, BDD, and adapter tests
+npm test            # 111 unit, contract, BDD, adapter, and eval tests
 npm run measure:surface
 node scripts/check.mjs
 ```
@@ -104,10 +107,12 @@ results; it does not rewrite history or hide built-in tool schemas.
 
 ```bash
 npm run check
+npm run real:validate -- --repeats 2
 ```
 
-Runs the repository checks, the surface-budget check, and the full test suite
-(109 tests).
+`check` runs repository checks, the surface-budget check, and the test suite.
+`real:validate` runs the real-repo paired gate against `optcompact` v0.5.0
+(fresh copies, hidden tests, zero-degradation rule).
 
 
 ## Evidence base

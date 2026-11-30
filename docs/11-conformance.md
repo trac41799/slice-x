@@ -38,3 +38,10 @@ The honest label is **L1**, not Code Mode.
 
 The core primitives pass their budgets. The total-step claim waits for the lean
 harness.
+
+## Real-repo evidence
+
+`docs/qa/real-validation-2026-11-30.md`: 5 reversible regressions in
+`optcompact` v0.5.0, 2 repeats, 2 arms. Plugin and bare both accepted 10/10
+pairs; no degradation. Total context rose 4.4% on the nine complete pairs, so
+the L1 label carries no efficiency claim on real repositories.

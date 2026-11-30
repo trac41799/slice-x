@@ -18,6 +18,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - `docs/11-conformance.md` and ADR-0013: total tokens are primary; OpenCode is
   an L1 adapter, not Code Mode conformant.
 - `docs/qa/spec-review-2026-11-30.md`: critic findings and dispositions.
+- Real-repo zero-degradation gate (`npm run real:validate`): 5 reversible
+  regressions in `optcompact` v0.5.0, hidden tests, tests-unchanged check,
+  paired bare/plugin arms. 10/10 pairs accepted after one infrastructure rerun;
+  total context +4.4% on the nine complete pairs
+  (`docs/qa/real-validation-2026-11-30.md`).
 
 ### Changed
 
