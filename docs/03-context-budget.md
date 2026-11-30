@@ -129,6 +129,10 @@ If your measured knee is lower, lower both thresholds proportionally.
 | Summarize from | L0 ledger | Invariant 6 |
 | Preserve verbatim | constraints, acceptance, open errors, active decisions | Invariant 3 |
 
+These thresholds are the fallback. For an adaptive trigger, see
+[integrations/optcompact.md](integrations/optcompact.md): hazard × cost ×
+rate-distortion, with a boundary checkpoint at 50% occupancy.
+
 Checkpoint cost is real: the summarizer call counts in TVO, and each checkpoint
 invalidates the cache from the L2 breakpoint. Batch it at the 8-message boundary
 so cache resets coincide with an already-planned truncation step.

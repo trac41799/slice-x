@@ -3,6 +3,15 @@
 All notable changes to this design are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
 
+## [0.1.3] - 2026-11-30
+
+### Added
+
+- Integration assessment for OptCompact v0.5.0: scheduler capabilities, reproduced
+  simulator and checkpoint numbers, gaps, and three integration patterns.
+- `CompactionScheduler` / `CheckpointSink` contract under `harness/adapters/optcompact`.
+- ADR-0009 (proposed): OptCompact as reference scheduler behind a non-destructive sink.
+
 ## [0.1.2] - 2026-11-30
 
 ### Changed

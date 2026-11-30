@@ -48,7 +48,7 @@ Full rationale and evidence: [docs/01-principles.md](docs/01-principles.md).
 ## Repository map
 
 ```
-docs/       design, principles, budgets, gates, ADRs
+docs/       design, principles, budgets, gates, integrations, ADRs
 spec/       JSON Schemas: event, task state, context manifest
 harness/    plugin scaffold: core planes, adapters, policies, evals
 examples/   minimal reference loop
