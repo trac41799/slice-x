@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://slice-x.dev/spec/manifest.schema.json",
+  "title": "Context Manifest",
+  "description": "Per-turn audit trail of what was injected, excluded, and why.",
+  "type": "object",
+  "required": ["turn", "model", "usableTokens", "buckets", "included", "excluded"],
+  "properties": {
+    "turn": { "type": "integer", "minimum": 1 },
+    "model": { "type": "string" },
+    "usableTokens": { "type": "integer", "minimum": 1 },
+    "buckets": {
+      "type": "object",
+      "required": ["pinned", "recent", "jit", "slack"],
+      "properties": {
+        "pinned": { "type": "integer", "minimum": 0 },
+        "recent": { "type": "integer", "minimum": 0 },
+        "jit": { "type": "integer", "minimum": 0 },
+        "slack": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "included": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "tokens", "reason"],
+        "properties": {
+          "id": { "type": "string" },
+          "tokens": { "type": "integer", "minimum": 0 },
+          "reason": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "tokens", "reason"],
+        "properties": {
+          "id": { "type": "string" },
+          "tokens": { "type": "integer", "minimum": 0 },
+          "reason": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "checkpoint": { "type": ["string", "null"] },
+    "cachePrefixHash": { "type": "string" }
+  },
+  "additionalProperties": false
+}

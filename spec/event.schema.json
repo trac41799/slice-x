@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://slice-x.dev/spec/event.schema.json",
+  "title": "Ledger Event",
+  "type": "object",
+  "required": ["seq", "ts", "type", "provenance"],
+  "properties": {
+    "seq": { "type": "integer", "minimum": 1 },
+    "ts": { "type": "string", "format": "date-time" },
+    "type": {
+      "enum": [
+        "user_turn",
+        "model_turn",
+        "tool_call",
+        "tool_result",
+        "artifact",
+        "decision",
+        "error",
+        "checkpoint"
+      ]
+    },
+    "tokens": { "type": "integer", "minimum": 0 },
+    "provenance": { "type": "string", "minLength": 1 },
+    "text": { "type": "string" },
+    "thinking": { "type": "string" },
+    "tool": { "type": "string" },
+    "args": {},
+    "call": { "type": "integer", "minimum": 1 },
+    "handle": { "type": "string" },
+    "preview": { "type": "string", "maxLength": 2000 },
+    "path": { "type": "string" },
+    "bytes": { "type": "integer", "minimum": 0 },
+    "mediaType": { "type": "string" },
+    "id": { "type": "string" },
+    "evidence": { "type": "array", "items": { "type": "integer" } },
+    "resolved": { "type": "boolean" },
+    "range": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1 },
+      "minItems": 2,
+      "maxItems": 2
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "tool_result" } } },
+      "then": { "required": ["call", "preview"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "artifact" } } },
+      "then": { "required": ["path", "bytes", "mediaType"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "checkpoint" } } },
+      "then": { "required": ["id", "range"] }
+    }
+  ],
+  "additionalProperties": false
+}

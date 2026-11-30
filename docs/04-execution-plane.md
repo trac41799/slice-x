@@ -1,0 +1,103 @@
+# 04 — Execution plane (Code Mode)
+
+## Why this plane exists
+
+A tool call transports data through the model. Code execution does not.
+
+Without an execution boundary, two costs scale linearly with capability:
+
+- **Tool surface** — every endpoint needs a schema in context.
+- **Intermediate results** — every row, page, and file crosses the window to reach the next call.
+
+Both are avoidable. The model writes a program; the program calls tools; only the final result returns.
+
+## Contract
+
+```ts
+interface Execution {
+  search(query: string, detail?: "name" | "summary" | "full"): ToolRef[];
+  run(code: string, opts: RunOptions): Promise<RunResult>;
+}
+
+interface RunResult {
+  output: unknown;            // reduced, ≤4K tokens
+  artifacts: ArtifactHandle[];// full data, outside context
+  logs: string;               // console output only
+  usage: { calls: number; tokens_in: number; tokens_out: number };
+}
+```
+
+Normative rules:
+
+1. **Two tools, not N.** Expose `search()` and `run()`. Tool count is constant.
+2. **Typed API, not prose schemas.** Generate a typed interface from the underlying spec; the model imports it.
+3. **Sandbox by default.** No ambient network, no ambient credentials, no filesystem escape.
+4. **Reduce before return.** Filter, aggregate, join, paginate inside the sandbox. Return the answer, not the dataset.
+5. **Artifacts by handle.** Anything above 4K tokens is written out and referenced.
+6. **Search returns references, not definitions.** Full schema only when requested (`detail: "full"`).
+
+## Token math
+
+| Case | Naive | Execution plane | Ratio |
+|---|---|---|---|
+| Cloudflare API, 2,500+ endpoints | 1.17M tokens of definitions | ~1K tokens, 2 tools | **99.9%** |
+| MCP server, many tools | 150K tokens | 2K tokens | **98.7%** |
+| Expense workflow | 2,000+ line items (200KB) | 2–3 results (1KB) | **99.5%** |
+| Research workflow | 43,588 tokens | 27,297 tokens | **37%** |
+
+The last row shows the honest floor: when the model must read most of the data anyway, savings are modest. Code Mode wins on *transport*, not on *reasoning*.
+
+## Security model
+
+| Risk | Control |
+|---|---|
+| Prompt injection reaching credentials | Credentials injected by a proxy/binding, never exposed to the sandbox |
+| Data exfiltration | Egress disabled by default; explicit allowlist per run |
+| Sandbox escape | V8 isolate / container with no host mounts; fresh instance per run |
+| Tool confusion | Search returns a small candidate set; execution is explicit |
+| Runaway loops | Step, token, and wall-clock budgets enforced by the executor |
+
+Never place secrets in environment variables visible to generated code. Never let generated code hold a long-lived token.
+
+## When to use
+
+Use when **any** holds:
+
+- Tool surface > 10K tokens or > 10 tools.
+- A workflow needs ≥3 dependent calls.
+- Results exceed 4K tokens but only aggregates matter.
+- The API is large and mostly unused per task.
+
+Do not use when:
+
+- One trivial call with a small response.
+- The model must reason over every intermediate item.
+- The environment cannot provide a trustworthy sandbox.
+
+## Relationship to other patterns
+
+| Pattern | Where it runs | Trade-off |
+|---|---|---|
+| Code Mode (server-side) | Tool server | Fixed surface; no client change; sandbox on server |
+| Code Mode (client-side) | Agent runtime | Full control; requires sandbox in the client |
+| Programmatic tool calling | Model API | Similar savings; ties you to vendor API |
+| Tool search / deferred loading | Client | Cheaper than schemas; still pays per matched tool |
+| CLI wrapping | Agent shell | Self-documenting; broad attack surface |
+
+Choose server-side Code Mode when you own the tool surface and want a fixed token cost with no client change.
+
+## Anti-patterns
+
+- **Schema dumping.** Generating one tool per endpoint and calling it "Code Mode."
+- **Raw return.** Running code but returning the whole dataset to the model.
+- **Implicit network.** Sandbox with ambient egress; the model can exfiltrate or wander.
+- **Secret in env.** Credentials readable by generated code.
+- **No artifact store.** Large outputs are truncated and lost instead of externalized.
+- **Code as prose.** Asking the model to emit code in chat and running it elsewhere without isolation.
+
+## Invariants enforced
+
+- #5 reduction at source
+- #8 intermediate data never crosses the boundary
+- #9 fixed tool-surface cost
+- #7 reversibility: artifacts keep full fidelity behind handles

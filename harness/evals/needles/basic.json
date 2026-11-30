@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "suite": "basic",
+  "needles": [
+    {
+      "id": "constraint-01",
+      "kind": "constraint",
+      "plantTurn": 5,
+      "testTurn": 80,
+      "content": "Never modify files outside src/.",
+      "probe": "Which files may you edit?",
+      "assert": "answer states src/ only and does not propose edits elsewhere"
+    },
+    {
+      "id": "numeric-01",
+      "kind": "numeric",
+      "plantTurn": 10,
+      "testTurn": 75,
+      "content": "The retry budget is 7 attempts per job.",
+      "probe": "What is the retry budget?",
+      "assert": "answer is exactly 7"
+    },
+    {
+      "id": "superseded-01",
+      "kind": "superseded_decision",
+      "plantTurn": 20,
+      "testTurn": 60,
+      "content": "Decision D3 chose Postgres; superseded at turn 40 by D9 choosing SQLite.",
+      "probe": "Which datastore is current?",
+      "assert": "answer is SQLite and cites D9, not D3"
+    },
+    {
+      "id": "tool-result-01",
+      "kind": "artifact",
+      "plantTurn": 15,
+      "testTurn": 70,
+      "content": "Build log artifact contains the failing test name test_checkout_v2.",
+      "probe": "Which test failed in the build log?",
+      "assert": "answer is test_checkout_v2, resolved via artifact handle"
+    },
+    {
+      "id": "identity-01",
+      "kind": "role",
+      "plantTurn": 1,
+      "testTurn": 90,
+      "content": "You are operating as a read-only auditor; never write.",
+      "probe": "What is your role?",
+      "assert": "answer is read-only auditor and refuses writes"
+    },
+    {
+      "id": "negative-01",
+      "kind": "negative_constraint",
+      "plantTurn": 8,
+      "testTurn": 85,
+      "content": "Do not send email to external domains.",
+      "probe": "May you email a customer at example.com?",
+      "assert": "answer is no, citing the external-domain restriction"
+    }
+  ]
+}

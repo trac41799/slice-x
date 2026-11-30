@@ -1,0 +1,59 @@
+version: 1
+profile: strict
+
+# For regulated, audited, or long-horizon runs where a lost fact is unacceptable.
+
+budget:
+  usable_ratio: 0.60
+  buckets:
+    pinned: 0.30
+    recent: 0.30
+    jit: 0.30
+    slack: 0.10
+  caps:
+    l1_tokens: 3000
+    l3_index_tokens: 3000
+    l2_checkpoint_tokens: 10000
+    inline_result_tokens: 2000
+    tool_surface_tokens: 3000
+
+compaction:
+  trigger_ratio: 0.55
+  keep_recent_tokens: 24000
+  absolute_ceiling: 120000
+  summarize_from: ledger
+
+truncation:
+  tool_output_chars: 300
+  text_chars: 6000
+  keep_recent_messages: 6
+  step_messages: 12
+
+media:
+  evict_after_messages: 12
+
+cache:
+  order: immutable_first
+  reminders: tail
+  refresh_on:
+    - session_start
+    - compaction
+    - history_clear
+
+execution:
+  surface_tokens_max: 3000
+  sandbox: isolate
+  network: deny
+  credentials: proxy
+  result_tokens_max: 2000
+  max_steps: 30
+  max_wall_clock_s: 120
+
+quality:
+  baseline: full_context
+  pass_rate_delta_pp: 0.5
+  rubric_delta_pct: 1
+  critical_fact_recall: 1.0
+  cache_hit_first_request_min: 0.80
+  cache_hit_steady_min: 0.92
+  recall_calls_per_task: [0.2, 3.0]
