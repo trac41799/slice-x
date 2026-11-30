@@ -50,6 +50,24 @@ pinned_max + keep_recent + inline_result <= (hard_ratio - 0.10) * usable
 Violation means every turn re-compacts. `scripts/check.mjs` validates this at
 64K, 128K, and 256K windows for every policy profile.
 
+## Baseline-adjusted occupancy
+
+A harness is not empty at turn 1: OpenCode 1.19.5 carries about **51K tokens** of
+system prompt, tool definitions, and the first user turn. On a 128K window that
+is 57% of `usable` (89.6K), so raw occupancy crosses soft before the agent reads
+anything. Measure the working set instead:
+
+```
+capacity  = usable - baseline
+working   = used - baseline
+occupancy = working / capacity
+```
+
+`baseline` is the first post-start provider measurement
+(`input + cache.read + cache.write`). If it is unknown, fall back to
+`used / usable`. The thresholds do not change; they apply to the space the agent
+can grow into. See [ADR-0012](adr/0012-baseline-adjusted-occupancy.md).
+
 ## Admission test
 
 Every candidate answers four questions. Fail → do not inject.

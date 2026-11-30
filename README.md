@@ -48,34 +48,58 @@ Full rationale and evidence: [docs/01-principles.md](docs/01-principles.md).
 ## Repository map
 
 ```
-docs/       design, principles, budgets, gates, integrations, ADRs
+docs/       design, principles, budgets, gates, integrations, ADRs, spec, plan
 spec/       JSON Schemas: event, task state, context manifest
+packages/   core planes, runtime, OpenCode adapter, eval harness
 harness/    plugin scaffold: core planes, adapters, policies, evals
 examples/   minimal reference loop
-scripts/    dependency-free repo checks
+scripts/    repository checks and test runner
 ```
 
 Start here:
 
 1. [docs/00-overview.md](docs/00-overview.md) — problem and scope
 2. [docs/02-architecture.md](docs/02-architecture.md) — how the planes fit
-3. [docs/03-context-budget.md](docs/03-context-budget.md) — the numbers
-4. [docs/04-execution-plane.md](docs/04-execution-plane.md) — Code Mode as a first-class plane
+3. [docs/spec/runtime.spec.md](docs/spec/runtime.spec.md) — v0.2 acceptance
+4. [docs/03-context-budget.md](docs/03-context-budget.md) — the numbers
 
 ## Status
 
-`v0.1` — design and scaffold. No runtime implementation yet. Interfaces in
-[docs/06-interfaces.md](docs/06-interfaces.md) are the contract to build against.
-v0.1 is single-agent; L3 consolidation and multi-agent are v0.2
-([docs/07-adoption.md](docs/07-adoption.md)).
+`v0.2` — the six planes are implemented in `packages/core`, composed by
+`packages/runtime`, and adapted to OpenCode by `packages/opencode`. The
+optcompact scheduler is an optional driver; static thresholds are the fallback.
+The OpenCode adapter reduces tool results at the source and injects the
+preservation contract into native compaction. The pilot measured 4/4 acceptance
+in both arms with 6.3% fewer context tokens
+([docs/qa/pilot-2026-11-30.md](docs/qa/pilot-2026-11-30.md)).
+
+## Install and run
+
+```bash
+npm install
+npm test            # 81 unit, contract, BDD, and adapter tests
+node scripts/check.mjs
+```
+
+The OpenCode adapter is a project plugin. Point it at this repository:
+
+```js
+// <project>/.opencode/plugin/slice-x.js
+export { default } from "file:///C:/Users/TracNguyen/Projects/slice-x/packages/opencode/src/plugin.js";
+```
+
+Every request writes `.slicex/ledger.jsonl`, `.slicex/manifests.jsonl`, and
+`.slicex/metrics.jsonl` in that project.
 
 ## Verify
 
 ```bash
-node scripts/check.mjs
+node scripts/check.mjs && node scripts/test.mjs
 ```
 
-Checks required docs, schema validity, and repository conventions.
+Checks required docs, schema validity, policy arithmetic, runtime entrypoints,
+and the full test suite.
+
 
 ## Evidence base
 

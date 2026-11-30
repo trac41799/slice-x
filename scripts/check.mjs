@@ -123,6 +123,16 @@ function checkMarkers() {
   else pass("no placeholders", `${files.length} docs`);
 }
 
+function checkRuntime() {
+  const manifests = ["packages/core/src/index.js", "packages/runtime/src/index.js", "packages/opencode/src/plugin.js"];
+  const missing = manifests.filter((f) => !existsSync(join(root, f)));
+  if (missing.length) {
+    fail("runtime entrypoints", missing.join(", "));
+    return;
+  }
+  pass("runtime entrypoints", `${manifests.length}`);
+}
+
 const required = [
   "README.md",
   "LICENSE",
@@ -140,6 +150,13 @@ const required = [
   "docs/08-failure-modes.md",
   "docs/09-glossary.md",
   "docs/10-plugin.md",
+  "docs/spec/runtime.spec.md",
+  "docs/plan/runtime-plan.md",
+  "docs/integrations/opencode.md",
+  "docs/qa/pilot-2026-11-30.md",
+  "docs/qa/terminal-bench.md",
+  "docs/adr/0011-opencode-tool-boundary.md",
+  "docs/adr/0012-baseline-adjusted-occupancy.md",
   "docs/adr/0001-lossless-ledger.md",
   "docs/adr/0002-non-destructive-compaction.md",
   "docs/adr/0003-execution-boundary.md",
@@ -170,6 +187,27 @@ const required = [
   "harness/evals/needles/basic.json",
   "harness/evals/noninferiority/README.md",
   "examples/minimal-loop/README.md",
+  "package.json",
+  "packages/core/package.json",
+  "packages/core/src/index.js",
+  "packages/core/src/ledger.js",
+  "packages/core/src/state.js",
+  "packages/core/src/budget.js",
+  "packages/core/src/layers.js",
+  "packages/core/src/assembler.js",
+  "packages/core/src/scheduler.js",
+  "packages/core/src/evidence.js",
+  "packages/core/src/execution.js",
+  "packages/runtime/package.json",
+  "packages/runtime/src/index.js",
+  "packages/runtime/src/runtime.js",
+  "packages/opencode/package.json",
+  "packages/opencode/src/index.js",
+  "packages/opencode/src/session.js",
+  "packages/opencode/src/plugin.js",
+  "packages/opencode/src/reduce.js",
+  "packages/eval/package.json",
+  "scripts/test.mjs",
 ];
 
 requireFiles(required);
@@ -179,6 +217,7 @@ checkDocLinks();
 checkAdrs();
 checkPolicies();
 checkMarkers();
+checkRuntime();
 
 const readme = readFileSync(join(root, "README.md"), "utf8");
 if (readme.includes("SLICE-X") && readme.includes("Execution")) pass("readme identity");

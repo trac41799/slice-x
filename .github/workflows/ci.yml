@@ -13,5 +13,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Install
+        run: npm ci
       - name: Repository checks
         run: node scripts/check.mjs
+      - name: Tests
+        run: node scripts/test.mjs

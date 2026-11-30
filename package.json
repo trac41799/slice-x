@@ -1,0 +1,22 @@
+{
+  "name": "slice-x",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Lossless context architecture for long-running agents.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node scripts/test.mjs",
+    "check": "node scripts/check.mjs && node scripts/test.mjs",
+    "pilot": "node packages/eval/src/cli.js"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0"
+  }
+}

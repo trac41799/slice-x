@@ -1,0 +1,15 @@
+{
+  "name": "@slice-x/opencode",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "OpenCode adapter for the SLICE-X runtime.",
+  "license": "MIT",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "dependencies": {
+    "@slice-x/core": "0.2.0",
+    "@slice-x/runtime": "0.2.0"
+  }
+}
