@@ -70,3 +70,13 @@ pair bootstrap 95% CI **[−86.4%, −74.8%]**. Every pair is above 50%; the wor
 is −63.0%. The gain is the lean surface: L2 takes 76 model steps versus bare 63,
 but each step costs 9,622 tokens instead of 65,275. Full table:
 `docs/qa/l2-validation-2026-11-30.md`.
+
+## Addendum — second harness and holdouts (2026-11-30)
+
+A direct OpenRouter harness measured the bare full surface (13 tools + the
+user's 186-skill catalogue + full transcript) against the lean surface (4 tools +
+bounded state) on 3 holdout tasks: **203,195 → 29,925 (−85.3%), 3/3 accepted**.
+The skill-dependent task fails without the conditional `skill` tool (15,502
+tokens, hidden red) and passes with it (14,071 tokens, hidden green), so the
+on-demand proxy is part of the design, not an optional extra. Full table:
+`docs/qa/l2-holdout-2026-11-30.md`.

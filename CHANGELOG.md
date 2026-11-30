@@ -30,6 +30,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - L2 real-repo validation: **10/10 accepted**, **4,112,300 → 731,253 tokens
   (−82.2%)**, per-step 65,275 → 9,622 (−85.3%), pair bootstrap 95% CI
   [−86.4%, −74.8%] (`docs/qa/l2-validation-2026-11-30.md`).
+- L2 second-harness holdout: **3/3 accepted**, **203,195 → 29,925 (−85.3%)**,
+  including a skill-dependent task. The lean surface fails that task without the
+  conditional skill proxy (15,502 tokens, hidden red) and passes with it (14,071
+  tokens, hidden green); `scripts/api-eval.mjs`, `docs/qa/l2-holdout-2026-11-30.md`.
 - `docs/qa/context-compaction-2026-11-30.md`: measured assessment of the six
   viral compaction practices.
 

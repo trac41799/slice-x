@@ -62,6 +62,16 @@ bootstrap 95% CI **[−86.4%, −74.8%]**. Every pair is above 50%; the worst is
 −63.0%. The public suite, hidden test, and tests-unchanged check passed in all
 ten. Full table: [`qa/l2-validation-2026-11-30.md`](../qa/l2-validation-2026-11-30.md).
 
+## Second harness and holdouts
+
+`packages/agent/src/api-agent.js` runs the same design on a direct OpenRouter
+loop: the bare arm uses 13 tools, the user's 186-skill catalogue, and the full
+transcript; the lean arm uses 4 tools, bounded state, and a conditional `skill`
+tool. On 3 holdout tasks (including one that requires a skill) the result was
+**203,195 → 29,925 (−85.3%), 3/3 accepted**. The skill task fails without the
+proxy (15,502 tokens, hidden red) and passes with it (14,071 tokens, hidden
+green). Full table: [`qa/l2-holdout-2026-11-30.md`](../qa/l2-holdout-2026-11-30.md).
+
 ## Limits
 
 - The lean config drops MCP servers and skills. Tasks that require them are out

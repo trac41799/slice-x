@@ -80,7 +80,11 @@ in every completed run; the isolated 15-pair run measured **15/15 quality,
 and state on disk. On the same 5 tasks × 2 repeats it measured **10/10 accepted,
 4,112,300 → 731,253 tokens (−82.2%)**, per-step 65,275 → 9,622 (−85.3%), pair
 bootstrap 95% CI **[−86.4%, −74.8%]**. Its result uses the same bare harness and
-hidden tests (`docs/qa/l2-validation-2026-11-30.md`).
+hidden tests (`docs/qa/l2-validation-2026-11-30.md`). On a second harness (a
+direct OpenRouter loop) and three holdout tasks including a skill-dependent one,
+L2 measured **203,195 → 29,925 (−85.3%), 3/3 accepted**; the skill task requires
+the conditional on-demand skill proxy, and fails without it
+(`docs/qa/l2-holdout-2026-11-30.md`).
 [docs/11-conformance.md](docs/11-conformance.md) states the level.
 
 The X-plane primitives for a future L2 harness are in place:

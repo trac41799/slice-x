@@ -1,0 +1,265 @@
+import { spawnSync } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, isAbsolute, join, relative } from "node:path";
+
+export function clip(text, limit = 8000) {
+  const value = String(text ?? "");
+  if (value.length <= limit) return value;
+  return `${value.slice(0, limit)}\n... [${value.length - limit} chars omitted]`;
+}
+
+const fn = (name, description, properties, required = []) => ({
+  type: "function",
+  function: {
+    name,
+    description,
+    parameters: { type: "object", properties, required },
+  },
+});
+
+export const LEAN_TOOLS = [
+  fn("bash", "Run a PowerShell command in the repository.", { command: { type: "string" } }, ["command"]),
+  fn(
+    "read",
+    "Read a file with line numbers.",
+    {
+      filePath: { type: "string" },
+      offset: { type: "number", description: "1-based first line" },
+      limit: { type: "number", description: "maximum lines" },
+    },
+    ["filePath"],
+  ),
+  fn(
+    "write",
+    "Write a complete file.",
+    { filePath: { type: "string" }, content: { type: "string" } },
+    ["filePath", "content"],
+  ),
+  fn(
+    "edit",
+    "Replace one exact string in a file.",
+    {
+      filePath: { type: "string" },
+      oldString: { type: "string" },
+      newString: { type: "string" },
+    },
+    ["filePath", "oldString", "newString"],
+  ),
+];
+
+export const SKILL_TOOL = fn(
+  "skill",
+  "Load a named skill before applying it.",
+  { name: { type: "string" } },
+  ["name"],
+);
+
+export const FULL_TOOLS = [
+  ...LEAN_TOOLS,
+  fn("glob", "List files matching a glob.", { pattern: { type: "string" } }, ["pattern"]),
+  fn("grep", "Search file contents with a regular expression.", { pattern: { type: "string" }, path: { type: "string" } }, ["pattern"]),
+  fn("list", "List a directory.", { path: { type: "string" } }, []),
+  fn("patch", "Apply a patch.", { patch: { type: "string" } }, ["patch"]),
+  fn("todowrite", "Replace the todo list.", { todos: { type: "array", items: { type: "string" } } }, ["todos"]),
+  fn("todoread", "Read the todo list.", {}, []),
+  fn("webfetch", "Fetch a URL as text.", { url: { type: "string" } }, ["url"]),
+  fn("task", "Delegate a subtask.", { description: { type: "string" } }, ["description"]),
+  SKILL_TOOL,
+];
+
+const GLOBAL_SKILLS = join(process.env.USERPROFILE ?? process.env.HOME, ".agents", "skills");
+
+export function skillCatalogue() {
+  const out = [];
+  try {
+    for (const entry of readdirSync(GLOBAL_SKILLS, { withFileTypes: true })) {
+      if (entry.isDirectory()) out.push({ name: entry.name, description: "Available skill." });
+    }
+  } catch {
+    // No global catalogue is fine; the repo skill is still listed.
+  }
+  out.push({ name: "repo-conventions", description: "Project conventions for source changes." });
+  return out;
+}
+
+export function bareSystem(dir, catalogue = skillCatalogue()) {
+  const skills = catalogue.map((skill) => `- ${skill.name}: ${skill.description}`).join("\n");
+  return `You are a coding agent working in ${dir}.
+
+You have these skills (load one with the skill tool before applying it):
+${skills}
+
+If the task names a skill, call the skill tool with that name before any other tool.
+Use the available tools. Do not install packages or run build scripts. The repository is TypeScript source; run only \`node --test packages/core/test\` for verification. Do not modify tests. Reply DONE when the task is complete and the tests pass.`;
+}
+
+export function leanSystem() {
+  return "You are slice-x L2, a coding agent. Work in small chunks. Use the tools. If the task names a skill, call the skill tool before editing. Do not install packages or run build scripts; run only `node --test packages/core/test`. Reply DONE when the task is complete and tests pass.";
+}
+
+function abs(dir, filePath) {
+  const value = String(filePath);
+  return isAbsolute(value) ? value : join(dir, value);
+}
+
+function readFile(dir, filePath, offset = 1, limit = 200) {
+  const path = abs(dir, filePath);
+  if (!existsSync(path)) return `File not found: ${filePath}`;
+  try {
+    if (statSync(path).isDirectory()) return `Path is a directory: ${filePath}. Use the list tool.`;
+    const lines = readFileSync(path, "utf8").split(/\r?\n/);
+    const start = Math.max(0, Number(offset || 1) - 1);
+    const slice = lines.slice(start, start + Number(limit || 200));
+    return clip(slice.map((line, index) => `${start + index + 1}: ${line}`).join("\n"), 8000);
+  } catch (error) {
+    return `Read failed: ${error.message}`;
+  }
+}
+
+function writeFile(dir, filePath, content) {
+  try {
+    const path = abs(dir, filePath);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content);
+    return `Wrote ${filePath} (${String(content).length} chars).`;
+  } catch (error) {
+    return `Write failed: ${error.message}`;
+  }
+}
+
+function editFile(dir, filePath, oldString, newString) {
+  try {
+    const path = abs(dir, filePath);
+    if (!existsSync(path)) return `File not found: ${filePath}`;
+    if (statSync(path).isDirectory()) return `Path is a directory: ${filePath}.`;
+    const text = readFileSync(path, "utf8");
+    if (text.includes(oldString)) {
+      writeFileSync(path, text.replace(oldString, newString));
+      return `Edited ${filePath}.`;
+    }
+    const normalized = text.replaceAll("\r\n", "\n");
+    if (normalized.includes(oldString)) {
+      writeFileSync(path, normalized.replace(oldString, newString));
+      return `Edited ${filePath} (normalized line endings).`;
+    }
+    return `ERROR: oldString not found in ${filePath}. Read the file and use the exact text.`;
+  } catch (error) {
+    return `Edit failed: ${error.message}`;
+  }
+}
+
+function runBash(dir, command) {
+  const child = spawnSync("powershell.exe", ["-NoProfile", "-Command", command], {
+    cwd: dir,
+    encoding: "utf8",
+    timeout: 120_000,
+    maxBuffer: 32 * 1024 * 1024,
+  });
+  return clip(`${child.stdout ?? ""}${child.stderr ?? ""}\n[exit ${child.status ?? "error"}]`, 8000);
+}
+
+function walk(dir, out = []) {
+  for (const entry of readdirSync(dir)) {
+    if (["node_modules", ".git", "dist", ".slicex"].includes(entry)) continue;
+    const path = join(dir, entry);
+    if (statSync(path).isDirectory()) walk(path, out);
+    else out.push(path);
+  }
+  return out;
+}
+
+function grep(dir, pattern, path = ".") {
+  let regex;
+  try {
+    regex = new RegExp(pattern);
+  } catch {
+    return `Invalid regex: ${pattern}`;
+  }
+  const root = abs(dir, path);
+  const files = statSync(root).isDirectory() ? walk(root) : [root];
+  const hits = [];
+  for (const file of files) {
+    if (hits.length >= 100) break;
+    let text;
+    try {
+      text = readFileSync(file, "utf8");
+    } catch {
+      continue;
+    }
+    text.split(/\r?\n/).forEach((line, index) => {
+      if (regex.test(line)) hits.push(`${relative(dir, file)}:${index + 1}: ${clip(line, 200)}`);
+    });
+  }
+  return hits.length ? hits.join("\n") : "No matches.";
+}
+
+function globFiles(dir, pattern) {
+  const regex = new RegExp(
+    "^" + pattern.replaceAll("\\", "/").replace(/[.+^${}()|[\]\\]/g, "\\$&").replaceAll("**", ".*").replaceAll("*", "[^/]*") + "$",
+  );
+  const hits = walk(dir)
+    .map((file) => relative(dir, file).replaceAll("\\", "/"))
+    .filter((file) => regex.test(file))
+    .slice(0, 100);
+  return hits.length ? hits.join("\n") : "No files.";
+}
+
+export async function executeTool({ name, args = {}, dir, state = {} }) {
+  switch (name) {
+    case "bash":
+      return runBash(dir, String(args.command ?? ""));
+    case "read":
+      return readFile(dir, String(args.filePath ?? ""), args.offset, args.limit);
+    case "write":
+      return writeFile(dir, String(args.filePath ?? ""), String(args.content ?? ""));
+    case "edit":
+      return editFile(dir, String(args.filePath ?? ""), String(args.oldString ?? ""), String(args.newString ?? ""));
+    case "grep":
+      return grep(dir, String(args.pattern ?? ""), String(args.path ?? "."));
+    case "glob":
+      return globFiles(dir, String(args.pattern ?? "*"));
+    case "list": {
+      const path = abs(dir, String(args.path ?? "."));
+      try {
+        return readdirSync(path).join("\n");
+      } catch (error) {
+        return `List failed: ${error.message}`;
+      }
+    }
+    case "todowrite":
+      state.todos = Array.isArray(args.todos) ? args.todos : [];
+      return `Todos: ${state.todos.length}`;
+    case "todoread":
+      return JSON.stringify(state.todos ?? []);
+    case "webfetch": {
+      try {
+        const res = await fetch(String(args.url ?? ""), { signal: AbortSignal.timeout(20_000) });
+        return clip(await res.text(), 8000);
+      } catch (error) {
+        return `Fetch failed: ${error.message}`;
+      }
+    }
+    case "task":
+      return "Subagents are not available in this harness.";
+    case "patch":
+      return "Use edit or write instead of patch.";
+    case "skill": {
+      const name = String(args.name ?? "");
+      const repo = join(dir, "docs", "skills", `${name}.md`);
+      const global = join(GLOBAL_SKILLS, name, "SKILL.md");
+      for (const path of [repo, global]) {
+        if (existsSync(path)) return clip(readFileSync(path, "utf8"), 8000);
+      }
+      return `Skill not found: ${name}`;
+    }
+    default:
+      return `Unknown tool: ${name}`;
+  }
+}

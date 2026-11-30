@@ -52,5 +52,11 @@ distinguishable from zero. L1 is quality-preserving, not a 50% mechanism.
 (−82.2%)**, per-step **65,275 → 9,622 (−85.3%)**, pair bootstrap 95% CI
 **[−86.4%, −74.8%]**. The lean surface is measured at 6,239 tokens (`bash` +
 `read`) versus 69,521 for the default isolated tool surface; ADR-0014 makes L2
-the >50% path. Attribution: `docs/qa/rca-real-token-2026-11-30.md`; practice
-assessment: `docs/qa/context-compaction-2026-11-30.md`.
+the >50% path.
+
+`docs/qa/l2-holdout-2026-11-30.md`: a second harness (direct OpenRouter loop) on
+3 holdout tasks including a skill-dependent task accepted **3/3** and measured
+**203,195 → 29,925 (−85.3%)**. The lean surface fails the skill task without the
+conditional on-demand skill proxy and passes with it. Attribution:
+`docs/qa/rca-real-token-2026-11-30.md`; practice assessment:
+`docs/qa/context-compaction-2026-11-30.md`.

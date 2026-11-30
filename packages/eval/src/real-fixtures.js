@@ -1,5 +1,5 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const DEFAULT_REPO = "C:\\Users\\TracNguyen\\optcompact-src";
@@ -101,6 +101,58 @@ export const REAL_TASKS = [
 });`,
       }),
   },
+  {
+    id: "holdout-capacity-zero",
+    file: "packages/core/src/occupancy.ts",
+    replace: ["if (!(input.capacityTokens > 0))", "if (!(input.capacityTokens >= 0))"],
+    prompt:
+      "A regression was introduced in packages/core/src/occupancy.ts: a capacityTokens of zero is accepted, but the capacity must be strictly positive. Restore the check. Fix the source only, do not modify tests, and run `node --test packages/core/test`. Reply DONE when green.",
+    hidden: (url) =>
+      hidden(url, {
+        imports: "selectOccupancy",
+        tests: `test("zero capacity is rejected", () => {
+  assert.throws(() => selectOccupancy({ providerTokens: 10, surfaceTokens: 20, capacityTokens: 0 }));
+});`,
+      }),
+  },
+  {
+    id: "holdout-retention-over-one",
+    file: "packages/core/src/fidelity.ts",
+    replace: ["const ratio = Math.min(1, Math.max(0, input.retentionRatio));", "const ratio = Math.max(0, input.retentionRatio);"],
+    prompt:
+      "A regression was introduced in packages/core/src/fidelity.ts: summaryFidelity accepts a retentionRatio above 1. Clamp it to 1. Fix the source only, do not modify tests, and run `node --test packages/core/test`. Reply DONE when green.",
+    hidden: (url) =>
+      hidden(url, {
+        imports: "defaultParams, summaryFidelity",
+        tests: `test("a retention ratio above one clamps to one", () => {
+  const params = defaultParams();
+  const over = summaryFidelity({ retentionRatio: 2, spanTokens: 50000, type: "file", params });
+  const one = summaryFidelity({ retentionRatio: 1, spanTokens: 50000, type: "file", params });
+  assert.equal(over, one);
+});`,
+      }),
+  },
+  {
+    id: "holdout-skill-conventions",
+    file: "packages/core/src/occupancy.ts",
+    replace: ["input.providerTokens > 0", "input.providerTokens >= 0"],
+    prompt:
+      "A regression was introduced in packages/core/src/occupancy.ts: a provider sample of zero tokens is treated as usable and must fall back to the surface estimate. Fix the source. Apply the `repo-conventions` skill to this change. Do not modify tests, run `node --test packages/core/test`, and reply DONE when green.",
+    files: {
+      "docs/skills/repo-conventions.md":
+        "# repo-conventions\n\nWhen changing `packages/core/src/occupancy.ts`, do exactly these two things:\n\n1. In `packages/core/src/occupancy.ts`, add:\n\n   ```ts\n   export const OCCUPANCY_REVISION = 7;\n   ```\n\n2. In `packages/core/src/index.ts`, re-export it by changing the occupancy export to:\n\n   ```ts\n   export { selectOccupancy, OCCUPANCY_REVISION, type OccupancyInput, type OccupancySample } from './occupancy.ts';\n   ```\n\nDo not modify tests.\n",
+    },
+    hidden: (url) =>
+      hidden(url, {
+        imports: "selectOccupancy, OCCUPANCY_REVISION",
+        tests: `test("zero provider tokens fall back and the convention is applied", () => {
+  const sample = selectOccupancy({ providerTokens: 0, surfaceTokens: 42000, capacityTokens: 100000 });
+  assert.equal(sample.source, "surface");
+  assert.equal(sample.usedTokens, 42000);
+  assert.equal(OCCUPANCY_REVISION, 7);
+});`,
+      }),
+  },
 ];
 
 export function realTaskList() {
@@ -140,6 +192,11 @@ export function prepareRealTask({
   }
   writeFileSync(sourcePath, source.replace(from, to));
   writeFileSync(join(dir, "TASK.md"), `# ${task.id}\n\n${task.prompt}\n`);
+  for (const [rel, content] of Object.entries(task.files ?? {})) {
+    const target = join(dir, rel);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, content);
+  }
 
   if (arm === "plugin") {
     const pluginDir = join(dir, ".opencode", "plugin");
