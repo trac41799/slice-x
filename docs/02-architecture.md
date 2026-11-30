@@ -96,7 +96,7 @@ observe ──▶ append(S) ──▶ update(L1)
                              ▼                     │
                    append(S) + externalize(L4)     │
                              │                     │
-                     utilization > 0.65? ──yes──▶ checkpoint(L2)
+                     utilization >= hardRatio? ──yes──▶ checkpoint(L2)
                              │
                              ▼
                      verify(E) ──fail──▶ escalate(E)

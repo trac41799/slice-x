@@ -11,5 +11,6 @@ One decision per record. Accepted ADRs are immutable; supersede with a new numbe
 | [0005](0005-quality-noninferiority.md) | Ship only on non-inferiority vs full-context baseline | Superseded by 0007 |
 | [0006](0006-cache-breakpoint-placement.md) | Breakpoint after L3; L1 stays in the tail | Accepted |
 | [0007](0007-two-tier-noninferiority.md) | Smoke/release tiers; baseline = best unmanaged policy | Accepted |
+| [0008](0008-graduated-compaction.md) | Soft/hard/emergency thresholds; manage at the knee, compact above it | Accepted |
 
 Format: [MADR](https://adr.github.io/madr/) adapted.

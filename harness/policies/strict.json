@@ -20,7 +20,8 @@
     }
   },
   "compaction": {
-    "triggerRatio": 0.6,
+    "softRatio": 0.4,
+    "hardRatio": 0.6,
     "emergencyRatio": 0.85,
     "keepRecentRatio": 0.18,
     "keepRecentCap": 24000,

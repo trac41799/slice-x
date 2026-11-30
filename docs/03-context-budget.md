@@ -44,7 +44,7 @@ Hard caps still apply on large windows:
 A checkpoint must leave the conversation below the trigger. Required invariant:
 
 ```
-pinned_max + keep_recent + inline_result <= (trigger_ratio - 0.10) * usable
+pinned_max + keep_recent + inline_result <= (hard_ratio - 0.10) * usable
 ```
 
 Violation means every turn re-compacts. `scripts/check.mjs` validates this at
@@ -84,17 +84,46 @@ are protected. Resolve the tension by spilling, not dropping:
 
 The resume test still applies: L1 plus one `recall()` call must reconstruct the task.
 
-## Compaction
+## Compaction: graduated pressure
 
 Non-destructive. A checkpoint is a *view*, never a replacement.
 
-Trigger when utilization exceeds **0.65** (default profile; strict uses 0.60),
-aligned to the truncation boundary (every 8 messages), unless utilization
-reaches **0.85** (emergency; compact immediately).
+Three thresholds, not one:
+
+| Threshold | Default (of usable) | Of advertised (`usableRatio 0.70`) | Action |
+|---|---|---|---|
+| **Soft** | 0.45 | **31.5%** | Stop growing: tighten admission, drop duplicates and low-score JIT, prefer eviction. No summary. |
+| **Hard** | 0.65 | **45.5%** | Checkpoint at the next truncation boundary. |
+| **Emergency** | 0.85 | 59.5% | Checkpoint immediately; accept cache loss. |
+
+Why the gap:
+
+- Compaction is lossy, costs a summarizer call, and invalidates the cache from
+  the L2 breakpoint. Compacting at the quality knee pays that cost every few turns.
+- 65% is of **usable**, not of the advertised window. It is ~45% advertised —
+  already inside the 30–50% band long-context benchmarks call degraded.
+- One long tool turn can add 10–20K tokens. The hard threshold must sit a full
+  turn above soft, or a single tool result triggers compaction mid-turn.
+- Soft is where *management* starts. Hard is where *summarization* is justified.
+  They are different actions and should not share a number.
+
+Why not compact at the knee:
+
+- Summary frequency, not just summary quality, drives loss. Each checkpoint is a
+  new view; more views mean more chances to drop a detail and more `recall()` calls.
+- Cache resets scale with compaction frequency. At 3× the frequency, the cache
+  hit target (>90%) becomes unreachable in steady state.
+- The pinned floor (L1 + L2 + L3 + system) does not shrink. Compacting below it
+  simply moves the same tokens around and adds overhead.
+
+Default assumptions: knee ≈ 31% of advertised, one tool turn ≈ 10–15% of usable.
+If your measured knee is lower, lower both thresholds proportionally.
 
 | Parameter | Default | Source / rationale |
 |---|---|---|
-| Trigger | 65% of usable | Headroom for one long tool turn |
+| Soft | 45% of usable | Start managing at the commonly cited ~30% advertised |
+| Hard | 65% of usable | One full tool turn of headroom above soft |
+| Emergency | 85% of usable | Prevent overflow mid-turn |
 | Keep recent verbatim | `min(20K, 18% × usable)` | Cloudflare `keepRecentTokens: 20_000`; ratio prevents storm |
 | Absolute ceiling example | 100K / 150K | Cloudflare `compactAfter(100_000)`; Anthropic threshold default 150,000 |
 | Summarize from | L0 ledger | Invariant 6 |
@@ -145,7 +174,16 @@ One line in context; full fidelity on demand.
 
 ## Context curve calibration
 
-Run the eval at 10%, 25%, 50%, 75% fill. Plot quality against fill. The knee is the usable budget for that model. Re-run on every model upgrade; the knee moves.
+Run the eval at **15 / 30 / 45 / 60 / 75%** of usable fill.
+
+- **Knee** = the highest fill whose quality is within 1pp (or within the CI) of the 15% baseline.
+- Set `softRatio = knee`.
+- Set `hardRatio = min(knee + 0.15, 0.75)`.
+- Keep `emergencyRatio = 0.85`.
+- If no knee is measurable, use the defaults 0.45 / 0.65.
+
+Re-run on every model upgrade; the knee moves. The default is a starting point,
+not a finding.
 
 ## Manifest
 

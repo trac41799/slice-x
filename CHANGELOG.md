@@ -3,17 +3,19 @@
 All notable changes to this design are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
 
-## [0.1.0] - 2026-11-30
+## [0.1.2] - 2026-11-30
 
-### Added
+### Changed
 
-- SLICE-X architecture: six planes, ten invariants.
-- Execution plane (Code Mode) as a first-class component.
-- Context budget, admission policy, eviction ladder, compaction defaults.
-- Quality gates: sufficiency, recall, verification, non-inferiority, needle suite.
-- JSON Schemas for events, task state, context manifest.
-- Harness plugin scaffold: core planes, model adapters, policies, evals.
-- Repository check script and CI workflow.
+- Replaced the single 65% compaction trigger with graduated thresholds:
+  soft 0.45 (manage pressure), hard 0.65 (checkpoint), emergency 0.85.
+- Soft lands at ~31.5% of the advertised window, matching the commonly cited
+  effective band. Compaction stays above it because summary cost and loss scale
+  with frequency.
+- Context curve calibration now sets `soft` at the measured knee and
+  `hard = knee + 0.15`.
+- Policies gain `softRatio` / `hardRatio`; the checker enforces the ordering.
+- ADR-0008 records the decision.
 
 ## [0.1.1] - 2026-11-30
 
@@ -40,3 +42,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - L4 retention clarified: blobs may be tiered after task completion; L0 metadata
   and content hashes remain.
 - L3 consolidation and multi-agent explicitly deferred to v0.2.
+
+## [0.1.0] - 2026-11-30
+
+### Added
+
+- SLICE-X architecture: six planes, ten invariants.
+- Execution plane (Code Mode) as a first-class component.
+- Context budget, admission policy, eviction ladder, compaction defaults.
+- Quality gates: sufficiency, recall, verification, non-inferiority, needle suite.
+- JSON Schemas for events, task state, context manifest.
+- Harness plugin scaffold: core planes, model adapters, policies, evals.
+- Repository check script and CI workflow.

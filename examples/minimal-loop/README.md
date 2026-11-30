@@ -33,7 +33,7 @@ async function turn(env: Env, task: TaskState) {
     env.ledger.append(toolEvent(res));
   }
 
-  if (env.budget.usage().utilization > 0.65) {
+  if (env.budget.usage().utilization >= env.policy.hardRatio) {
     env.layers.checkpoint(env.ledger.rangeSinceLastCheckpoint());
   }
 
@@ -46,6 +46,7 @@ async function turn(env: Env, task: TaskState) {
 ## What this example demonstrates
 
 - The ledger receives everything; the prompt receives a slice.
+- Pressure is graduated: soft threshold tightens admission, hard threshold checkpoints.
 - State is patched before assembly, never after.
 - Sufficiency is checked before generation.
 - Tool execution returns reduced output and handles.

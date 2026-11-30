@@ -84,6 +84,10 @@ function checkPolicies() {
       continue;
     }
     if (p.version !== 1) issues.push(`${f}: version must be 1`);
+    const { softRatio, hardRatio, emergencyRatio } = p.compaction;
+    if (!(softRatio < hardRatio && hardRatio < emergencyRatio)) {
+      issues.push(`${f}: require soft < hard < emergency`);
+    }
     const bucketSum = Object.values(p.budget.buckets).reduce((a, b) => a + b, 0);
     if (Math.abs(bucketSum - 1) > 1e-9) issues.push(`${f}: buckets sum to ${bucketSum}`);
     for (const window of [65536, 131072, 262144]) {
@@ -100,7 +104,7 @@ function checkPolicies() {
       };
       const pinned = effective.l1 + effective.l3 + effective.l2 + effective.surface;
       const lhs = pinned + effective.keep + effective.inline;
-      const rhs = (p.compaction.triggerRatio - 0.1) * usable;
+      const rhs = (p.compaction.hardRatio - 0.1) * usable;
       if (lhs > rhs) {
         issues.push(
           `${f}@${window}: compaction storm risk ${lhs.toFixed(0)} > ${rhs.toFixed(0)}`
@@ -142,6 +146,7 @@ const required = [
   "docs/adr/0005-quality-noninferiority.md",
   "docs/adr/0006-cache-breakpoint-placement.md",
   "docs/adr/0007-two-tier-noninferiority.md",
+  "docs/adr/0008-graduated-compaction.md",
   "spec/event.schema.json",
   "spec/task-state.schema.json",
   "spec/manifest.schema.json",

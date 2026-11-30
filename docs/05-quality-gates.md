@@ -113,7 +113,7 @@ result by construction.
 |---|---|---|
 | Prefix cache hit, steady state | >90% | prompt thrash |
 | Prefix cache hit, first request | >70% | shared-prefix construction bug |
-| Utilization at turn end | 50–65% | over/under-filling |
+| Utilization at turn end | 35–55% | over/under-filling |
 | Manifest completeness | 100% | un-auditable turns |
 | Tool-surface tokens | ≤4K | schema creep |
 | Inline result p95 | ≤4K | transport leaks |
