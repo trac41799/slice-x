@@ -15,3 +15,7 @@ export {
   anchorRetentionScore,
 } from "./evidence.js";
 export { ExecutionEnvelope } from "./execution.js";
+export { ToolSurface } from "./tool-surface.js";
+export { CodeMode, CodeModeError } from "./code-mode.js";
+export { ContextRouter } from "./router.js";
+export { assessCapabilities, CAPABILITY_LEVELS } from "./conformance.js";

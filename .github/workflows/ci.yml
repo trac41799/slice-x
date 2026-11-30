@@ -17,5 +17,7 @@ jobs:
         run: npm ci
       - name: Repository checks
         run: node scripts/check.mjs
+      - name: Surface budget
+        run: node scripts/measure-surface.mjs
       - name: Tests
         run: node scripts/test.mjs

@@ -3,6 +3,29 @@
 All notable changes to this design are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
 
+## [0.3.0] - 2026-11-30
+
+### Added
+
+- `docs/spec/x-plane.spec.md`: pointer tool index, on-demand schemas, one
+  `execute` tool, instruction router, total-token budgets, capability levels,
+  and exact quality gates.
+- `ToolSurface`, `CodeMode`, `ContextRouter`, `assessCapabilities` in
+  `@slice-x/core`, with 28 new unit/BDD tests.
+- `scripts/measure-surface.mjs`: deterministic budget check. The measured 16K
+  tool schemas and 17K system prefix map to 122 + 305 tokens for the two
+  components; the residual ~20K is assigned to the L2 harness prefix budget.
+- `docs/11-conformance.md` and ADR-0013: total tokens are primary; OpenCode is
+  an L1 adapter, not Code Mode conformant.
+- `docs/qa/spec-review-2026-11-30.md`: critic findings and dispositions.
+
+### Changed
+
+- README status corrected from "v0.2 implemented" to "v0.3 core + L1 OpenCode".
+- The pilot report keeps 6.3% total and 52.0% working-set figures together;
+  working-set reduction is diagnostic only.
+- `npm run check` now runs the surface-budget check.
+
 ## [0.2.0] - 2026-11-30
 
 ### Added

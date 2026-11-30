@@ -70,6 +70,19 @@ test("summarize reports acceptance and context per accepted task", () => {
   assert.equal(summary.nonInferior, true);
 });
 
+test("an L1 adapter report refuses the L2 Code Mode claim", () => {
+  const text = renderReport({
+    results: [
+      { task: "a", arm: "bare", accepted: true, contextTokens: 1000, workingTokens: 100, fixedTokens: 900 },
+      { task: "a", arm: "plugin", accepted: true, contextTokens: 700, workingTokens: 70, fixedTokens: 630 },
+    ],
+    model: "test/model",
+    capabilities: { level: 1, label: "L1 — result reduction only", missing: ["tool-surface", "router"] },
+  });
+  assert.match(text, /Code Mode conformance: false/);
+  assert.match(text, /No L2 total-token pass/);
+});
+
 test("the report states the decision, the totals, and the caveats", () => {
   const results = [
     { task: "a", arm: "bare", accepted: true, contextTokens: 1000, outputTokens: 10, durationMs: 100, steps: 2, toolCalls: 1, needle: true },

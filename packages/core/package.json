@@ -1,6 +1,6 @@
 {
   "name": "@slice-x/core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "Ledger, state, layers, budget, assembler, and evidence planes.",
   "license": "MIT",

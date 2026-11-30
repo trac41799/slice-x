@@ -1,6 +1,6 @@
 {
   "name": "slice-x",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Lossless context architecture for long-running agents.",
@@ -13,7 +13,8 @@
   },
   "scripts": {
     "test": "node scripts/test.mjs",
-    "check": "node scripts/check.mjs && node scripts/test.mjs",
+    "check": "node scripts/check.mjs && node scripts/measure-surface.mjs && node scripts/test.mjs",
+    "measure:surface": "node scripts/measure-surface.mjs",
     "pilot": "node packages/eval/src/cli.js"
   },
   "devDependencies": {

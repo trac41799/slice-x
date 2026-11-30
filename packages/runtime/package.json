@@ -1,6 +1,6 @@
 {
   "name": "@slice-x/runtime",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "One plugin runtime composing the six SLICE-X planes.",
   "license": "MIT",
@@ -9,6 +9,6 @@
     ".": "./src/index.js"
   },
   "dependencies": {
-    "@slice-x/core": "0.2.0"
+    "@slice-x/core": "0.3.0"
   }
 }

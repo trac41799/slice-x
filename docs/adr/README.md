@@ -16,5 +16,6 @@ One decision per record. Accepted ADRs are immutable; supersede with a new numbe
 | [0010](0010-one-plugin-composed.md) | One plugin, two packages; compose, do not merge | Accepted |
 | [0011](0011-opencode-tool-boundary.md) | OpenCode reduces at the tool boundary, not by rewriting history | Accepted |
 | [0012](0012-baseline-adjusted-occupancy.md) | Occupancy is measured over the working set, not the fixed harness cost | Accepted |
+| [0013](0013-total-tokens-and-l1.md) | Total tokens are primary; OpenCode is an L1 adapter | Accepted |
 
 Format: [MADR](https://adr.github.io/madr/) adapted.

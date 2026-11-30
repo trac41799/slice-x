@@ -1,7 +1,9 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { DEFAULT_POLICY, SliceXRuntime, estimateTokens } from "@slice-x/runtime";
+import { DEFAULT_POLICY, SliceXRuntime, assessCapabilities, estimateTokens } from "@slice-x/runtime";
 import { artifactDirFor, compactionContext, reduceToolOutput } from "./reduce.js";
+
+export const CAPABILITIES = assessCapabilities({ resultReduction: true });
 
 function logError(dir, error) {
   try {

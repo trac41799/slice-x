@@ -15,11 +15,14 @@ Read in order. Each doc is normative unless marked otherwise.
 | [08-failure-modes](08-failure-modes.md) | How does this break? |
 | [09-glossary](09-glossary.md) | What do the terms mean? |
 | [10-plugin](10-plugin.md) | One plugin, two packages: runtime topology and hooks |
+| [11-conformance](11-conformance.md) | What capability level does an adapter actually implement? |
 | [spec/runtime.spec](spec/runtime.spec.md) | What behavior is agreed for v0.2? |
+| [spec/x-plane.spec](spec/x-plane.spec.md) | Tool surface, Code Mode, router, and total-token budgets |
 | [plan/runtime-plan](plan/runtime-plan.md) | Which tickets implement it, and how is each verified? |
 | [integrations/optcompact](integrations/optcompact.md) | How does the compaction scheduler plug in? |
 | [integrations/opencode](integrations/opencode.md) | How does the OpenCode adapter work, and what does it not do? |
 | [qa/pilot-2026-11-30](qa/pilot-2026-11-30.md) | What did the paired pilot measure? |
+| [qa/spec-review-2026-11-30](qa/spec-review-2026-11-30.md) | What did the critic find, and how was it resolved? |
 | [qa/terminal-bench](qa/terminal-bench.md) | What happened when Terminal-Bench 4.0 was attempted? |
 
 Decisions: [adr/](adr/).

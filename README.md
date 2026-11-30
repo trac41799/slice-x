@@ -60,24 +60,32 @@ Start here:
 
 1. [docs/00-overview.md](docs/00-overview.md) — problem and scope
 2. [docs/02-architecture.md](docs/02-architecture.md) — how the planes fit
-3. [docs/spec/runtime.spec.md](docs/spec/runtime.spec.md) — v0.2 acceptance
+3. [docs/spec/x-plane.spec.md](docs/spec/x-plane.spec.md) — tool surface, Code Mode, router, total-token budgets
 4. [docs/03-context-budget.md](docs/03-context-budget.md) — the numbers
 
 ## Status
 
-`v0.2` — the six planes are implemented in `packages/core`, composed by
-`packages/runtime`, and adapted to OpenCode by `packages/opencode`. The
-optcompact scheduler is an optional driver; static thresholds are the fallback.
-The OpenCode adapter reduces tool results at the source and injects the
-preservation contract into native compaction. The pilot measured 4/4 acceptance
-in both arms with 6.3% fewer overall context tokens and 52.0% fewer working-set
-tokens ([docs/qa/pilot-2026-11-30.md](docs/qa/pilot-2026-11-30.md)).
+`v0.3` — the six planes are implemented in `packages/core`, composed by
+`packages/runtime`, and adapted to OpenCode by `packages/opencode`. The OpenCode
+adapter is **L1**: it reduces tool results at the source and injects the
+preservation contract into native compaction. It does **not** implement Code
+Mode; OpenCode's plugin API cannot hide built-in tool schemas. The paired pilot
+measured 4/4 acceptance in both arms, **6.3% fewer total context tokens**, and
+52.0% fewer working-set tokens (diagnostic).
+[docs/11-conformance.md](docs/11-conformance.md) states the level.
+
+The X-plane primitives for a future L2 harness are in place:
+`ToolSurface`, `CodeMode`, `ContextRouter`, and `assessCapabilities`. Their
+surface-budget check shows the measured 16K tool schemas and 17K system prefix
+can be reduced to ~427 tokens for those two components. The full 8K-step claim
+waits for a lean harness.
 
 ## Install and run
 
 ```bash
 npm install
-npm test            # 81 unit, contract, BDD, and adapter tests
+npm test            # 109 unit, contract, BDD, and adapter tests
+npm run measure:surface
 node scripts/check.mjs
 ```
 
@@ -88,17 +96,18 @@ The OpenCode adapter is a project plugin. Point it at this repository:
 export { default } from "file:///C:/Users/TracNguyen/Projects/slice-x/packages/opencode/src/plugin.js";
 ```
 
-Every request writes `.slicex/ledger.jsonl`, `.slicex/manifests.jsonl`, and
-`.slicex/metrics.jsonl` in that project.
+Every run writes `.slicex/artifacts/`, `.slicex/ledger.jsonl`, and
+`.slicex/metrics.jsonl` in that project. The adapter is L1: it reduces tool
+results; it does not rewrite history or hide built-in tool schemas.
 
 ## Verify
 
 ```bash
-node scripts/check.mjs && node scripts/test.mjs
+npm run check
 ```
 
-Checks required docs, schema validity, policy arithmetic, runtime entrypoints,
-and the full test suite.
+Runs the repository checks, the surface-budget check, and the full test suite
+(109 tests).
 
 
 ## Evidence base

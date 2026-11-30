@@ -10,6 +10,7 @@ export {
   StateStore,
   StaticScheduler,
   anchorRetentionScore,
+  assessCapabilities,
   estimateTokens,
   evidence,
   extractAnchors,

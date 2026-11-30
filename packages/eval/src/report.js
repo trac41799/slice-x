@@ -115,7 +115,7 @@ function num(value) {
   return value === null || value === undefined ? "n/a" : Math.round(value).toLocaleString("en-US");
 }
 
-export function renderReport({ results, model, generatedAt = new Date().toISOString(), title = "SLICE-X Pilot" }) {
+export function renderReport({ results, model, generatedAt = new Date().toISOString(), title = "SLICE-X Pilot", capabilities = null }) {
   const summary = summarize(results);
   const tasks = [...new Set(results.map((r) => r.task))];
   const lines = [];
@@ -127,6 +127,13 @@ export function renderReport({ results, model, generatedAt = new Date().toISOStr
   lines.push("");
   lines.push(`**${summary.decision}**`);
   lines.push("");
+  if (capabilities) {
+    lines.push(
+      `**Capability:** ${capabilities.label}. Code Mode conformance: ${capabilities.level >= 2 ? "true" : "false"}.`,
+    );
+    if (capabilities.level < 2) lines.push("No L2 total-token pass is emitted for this adapter.");
+    lines.push("");
+  }
   lines.push(
     `Plugin acceptance ${summary.plugin.accepted}/${summary.plugin.tasks} vs bare ${summary.bare.accepted}/${summary.bare.tasks}; ` +
       `Context reduction ${pct(summary.contextReduction)} (${num(summary.bare.contextTokens)} → ${num(summary.plugin.contextTokens)} tokens); ` +
