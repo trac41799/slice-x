@@ -124,7 +124,12 @@ function checkMarkers() {
 }
 
 function checkRuntime() {
-  const manifests = ["packages/core/src/index.js", "packages/runtime/src/index.js", "packages/opencode/src/plugin.js"];
+  const manifests = [
+    "packages/core/src/index.js",
+    "packages/runtime/src/index.js",
+    "packages/opencode/src/plugin.js",
+    "packages/mcp/src/server.js",
+  ];
   const missing = manifests.filter((f) => !existsSync(join(root, f)));
   if (missing.length) {
     fail("runtime entrypoints", missing.join(", "));
@@ -156,6 +161,7 @@ const required = [
   "docs/11-conformance.md",
   "docs/12-l2-runner.md",
   "docs/13-monitoring.md",
+  "docs/14-distribution.md",
   "docs/integrations/opencode.md",
   "docs/qa/pilot-2026-11-30.md",
   "docs/qa/spec-review-2026-11-30.md",
@@ -243,6 +249,15 @@ const required = [
   "packages/agent/src/api-tools.js",
   "packages/agent/src/api-agent.js",
   "packages/agent/src/mcp.js",
+  "packages/mcp/package.json",
+  "packages/mcp/src/index.js",
+  "packages/mcp/src/config.js",
+  "packages/mcp/src/upstream.js",
+  "packages/mcp/src/proxy.js",
+  "packages/mcp/src/server.js",
+  "packages/mcp/test/proxy.test.js",
+  "scripts/install-harness.mjs",
+  "scripts/dist-check.mjs",
   "scripts/session-stats.mjs",
   "scripts/api-eval.mjs",
   "scripts/mcp-eval.mjs",

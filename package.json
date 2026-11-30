@@ -13,7 +13,7 @@
   },
   "scripts": {
     "test": "node scripts/test.mjs",
-    "check": "node scripts/check.mjs && node scripts/measure-surface.mjs && node scripts/test.mjs",
+    "check": "node scripts/check.mjs && node scripts/measure-surface.mjs && node scripts/test.mjs && node scripts/dist-check.mjs",
     "measure:surface": "node scripts/measure-surface.mjs",
     "pilot": "node packages/eval/src/cli.js",
     "real:validate": "node packages/eval/src/real-cli.js",
@@ -23,7 +23,9 @@
     "mcp:validate": "node scripts/mcp-eval.mjs",
     "mcp:noproxy": "node scripts/mcp-noproxy.mjs",
     "floor:validate": "node scripts/floor-eval.mjs",
-    "stats": "node scripts/session-stats.mjs"
+    "stats": "node scripts/session-stats.mjs",
+    "install:harness": "node scripts/install-harness.mjs",
+    "dist:check": "node scripts/dist-check.mjs"
   },
   "devDependencies": {
     "ajv": "^8.20.0"

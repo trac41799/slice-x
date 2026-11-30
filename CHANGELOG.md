@@ -3,6 +3,27 @@
 All notable changes to this design are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `@slice-x/mcp`: portable stdio MCP proxy. One `mcp` tool fronts configured
+  upstream servers; large results cross the execution boundary and return a
+  handle plus an artifact path. Image parts are stored as files, never inlined
+  as base64. Every call appends to `.slicex/metrics.jsonl`.
+- `scripts/install-harness.mjs`: renders or applies the registration for
+  OpenCode, Codex, Claude Code, Antigravity, and Pi. Dry run by default;
+  `--write` applies one harness. The Antigravity merge preserves existing
+  servers and backs up the config.
+- `scripts/dist-check.mjs` and `npm run dist:check`: template checks plus a real
+  stdio handshake with reduction.
+- `/slicex-stats` and `npm run stats` (`scripts/session-stats.mjs`): per-session
+  tool-output savings and the saved share of session context, reported
+  separately.
+- `docs/14-distribution.md`: coverage matrix, install, verification, removal.
+  The MCP-only harnesses compress MCP results, not their built-in shell/read
+  output; only OpenCode exposes a tool-result rewrite hook.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added

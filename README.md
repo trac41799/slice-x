@@ -104,21 +104,30 @@ waits for a lean harness.
 
 ```bash
 npm install
-npm test            # 111 unit, contract, BDD, adapter, and eval tests
+npm test            # 149 unit, contract, BDD, adapter, and eval tests
 npm run measure:surface
 node scripts/check.mjs
 ```
 
-The OpenCode adapter is a project plugin. Point it at this repository:
+Install for a harness (dry run first; nothing is written without `--write`):
 
-```js
-// <project>/.opencode/plugin/slice-x.js
-export { default } from "file:///C:/Users/TracNguyen/Projects/slice-x/packages/opencode/src/plugin.js";
+```bash
+npm run install:harness                       # print the plan for all five
+npm run install:harness -- --harness opencode --write
+npm run install:harness -- --harness codex --write
+npm run install:harness -- --harness claude --write
+npm run install:harness -- --harness antigravity --write
+npm run install:harness -- --harness pi --write
 ```
 
+OpenCode gets the native plugin, which reduces built-in tool output. The other
+four harnesses get the portable MCP proxy, which reduces MCP tool results; it
+does not intercept their built-in shell/read output. Details and removal steps:
+[docs/14-distribution.md](docs/14-distribution.md).
+
 Every run writes `.slicex/artifacts/`, `.slicex/ledger.jsonl`, and
-`.slicex/metrics.jsonl` in that project. The adapter is L1: it reduces tool
-results; it does not rewrite history or hide built-in tool schemas.
+`.slicex/metrics.jsonl` in that project. The OpenCode adapter is L1: it reduces
+tool results; it does not rewrite history or hide built-in tool schemas.
 
 ## Verify
 

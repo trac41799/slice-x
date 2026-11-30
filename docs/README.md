@@ -18,6 +18,7 @@ Read in order. Each doc is normative unless marked otherwise.
 | [11-conformance](11-conformance.md) | What capability level does an adapter actually implement? |
 | [12-l2-runner](12-l2-runner.md) | How does the lean L2 runner bound surface and history? |
 | [13-monitoring](13-monitoring.md) | How do I see token savings for a live session? |
+| [14-distribution](14-distribution.md) | How do I install this in OpenCode, Codex, Claude Code, Antigravity, or Pi? |
 | [spec/runtime.spec](spec/runtime.spec.md) | What behavior is agreed for v0.2? |
 | [spec/x-plane.spec](spec/x-plane.spec.md) | Tool surface, Code Mode, router, and total-token budgets |
 | [plan/runtime-plan](plan/runtime-plan.md) | Which tickets implement it, and how is each verified? |

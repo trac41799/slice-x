@@ -1,0 +1,17 @@
+{
+  "name": "@slice-x/mcp",
+  "version": "0.3.0",
+  "type": "module",
+  "description": "Portable MCP proxy: one compressed tool surface for Codex, Claude Code, Antigravity, Pi, and OpenCode.",
+  "license": "MIT",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "bin": {
+    "slicex-mcp": "./src/server.js"
+  },
+  "dependencies": {
+    "@slice-x/core": "0.3.0"
+  }
+}
