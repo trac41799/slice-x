@@ -51,8 +51,10 @@ crashed the next request. The adapter is therefore L1, not Code Mode.
 
 The real-repo gate (`docs/qa/real-validation-2026-11-30.md`) tested 5 reversible
 regressions in `optcompact` v0.5.0, 2 repeats, 2 arms. Acceptance did not
-degrade (10/10 pairs after an OpenCode infrastructure rerun), but total context
-rose 4.4% on the nine complete pairs: only 2 of 58 tool calls crossed the
-reduction threshold, and trajectory variance outweighed the 17.6K tokens saved.
-The synthetic −6.3% does not transfer to this set. Efficiency at L1 remains
-unproven on real repositories; the gate and the capability level stand.
+degrade (10/10 pairs after an OpenCode infrastructure rerun). Total context rose
+4.4% on the nine complete pairs, but 92.6% of that delta is two extra steps;
+equal-step pairs averaged −0.3% and the pair-level 95% CI spans zero. Only 2 of
+58 tool calls crossed the 4,000-token threshold, saving 0.5% of the stream.
+The synthetic −6.3% was step-matched and does not transfer to this set. L1 is
+quality-preserving, not an efficiency mechanism; the full attribution is
+`docs/qa/rca-real-token-2026-11-30.md`.

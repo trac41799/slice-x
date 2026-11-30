@@ -91,6 +91,7 @@ export function runRealOne({
   const testsAfter = hashTree(join(prepared.dir, "packages/core/test"));
   const parsed = parseRun(stdout);
   const metrics = readMetrics(prepared.dir);
+  const toolMetrics = metrics.filter((m) => m.tool);
   const publicOk = publicRun.status === 0;
   const hiddenOk = hiddenRun.status === 0;
   const testsUnchanged = testsBefore === testsAfter;
@@ -115,6 +116,10 @@ export function runRealOne({
     cost: parsed.cost,
     steps: parsed.steps,
     toolCalls: parsed.toolCalls,
+    baselineTokens: parsed.baselineTokens,
+    observedToolCalls: toolMetrics.length,
+    reducedCalls: toolMetrics.filter((m) => m.reduced).length,
+    savedTokens: toolMetrics.reduce((n, m) => n + (m.saved ?? 0), 0),
     checkpoints: metrics.filter((m) => m.checkpoint).length,
     agentErrors: parsed.errors,
     publicTail: `${publicRun.stdout ?? ""}\n${publicRun.stderr ?? ""}`.trim().slice(-3000),
@@ -149,6 +154,32 @@ export function runRealPilot({
   return results;
 }
 
+function stats(values) {
+  if (!values.length) return { mean: 0, median: 0, ci95: [0, 0] };
+  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  // Deterministic bootstrap so reports are reproducible.
+  let seed = 0x2f6e2b1;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 2 ** 32;
+  };
+  const boots = [];
+  for (let i = 0; i < 4000; i += 1) {
+    let sum = 0;
+    for (let j = 0; j < values.length; j += 1) sum += values[Math.floor(rand() * values.length)];
+    boots.push(sum / values.length);
+  }
+  boots.sort((a, b) => a - b);
+  return {
+    mean,
+    median,
+    ci95: [boots[Math.floor(0.025 * boots.length)], boots[Math.floor(0.975 * boots.length)]],
+  };
+}
+
 export function summarizeReal(results) {
   const pairs = [];
   for (const bare of results.filter((r) => r.arm === "bare")) {
@@ -166,26 +197,55 @@ export function summarizeReal(results) {
   }
   const arm = (name) => {
     const rows = results.filter((r) => r.arm === name);
+    const sum = (key) => rows.reduce((n, r) => n + (r[key] ?? 0), 0);
+    const contextTokens = sum("contextTokens");
+    const steps = sum("steps");
     return {
       runs: rows.length,
       accepted: rows.filter((r) => r.accepted).length,
       publicOk: rows.filter((r) => r.publicOk).length,
       hiddenOk: rows.filter((r) => r.hiddenOk).length,
       testsUnchanged: rows.filter((r) => r.testsUnchanged).length,
-      contextTokens: rows.reduce((n, r) => n + r.contextTokens, 0),
-      outputTokens: rows.reduce((n, r) => n + r.outputTokens, 0),
-      cost: rows.reduce((n, r) => n + r.cost, 0),
+      contextTokens,
+      outputTokens: sum("outputTokens"),
+      cost: sum("cost"),
+      steps,
+      toolCalls: sum("toolCalls"),
+      tokensPerStep: steps ? contextTokens / steps : 0,
+      reducedCalls: sum("reducedCalls"),
+      observedToolCalls: sum("observedToolCalls"),
+      savedTokens: sum("savedTokens"),
     };
   };
   const bare = arm("bare");
   const plugin = arm("plugin");
-  const totalReduction =
-    bare.contextTokens > 0 ? (bare.contextTokens - plugin.contextTokens) / bare.contextTokens : 0;
+
+  // Attribute the paired delta: steps × tokens per step, then the remainder.
+  const complete = pairs.filter((p) => p.bare.steps > 0 && p.plugin.steps > 0);
+  const pairedBareTokens = complete.reduce((n, p) => n + p.bare.contextTokens, 0);
+  const pairedPluginTokens = complete.reduce((n, p) => n + p.plugin.contextTokens, 0);
+  const pairedBareSteps = complete.reduce((n, p) => n + p.bare.steps, 0);
+  const pairedPluginSteps = complete.reduce((n, p) => n + p.plugin.steps, 0);
+  const barePerStep = pairedBareSteps ? pairedBareTokens / pairedBareSteps : 0;
+  const pluginPerStep = pairedPluginSteps ? pairedPluginTokens / pairedPluginSteps : 0;
+  const totalDelta = pairedPluginTokens - pairedBareTokens;
+  const stepEffect = (pairedPluginSteps - pairedBareSteps) * barePerStep;
+  const perStepEffect = totalDelta - stepEffect;
+  const pairDeltas = complete
+    .filter((p) => p.bare.contextTokens > 0)
+    .map((p) => (p.plugin.contextTokens - p.bare.contextTokens) / p.bare.contextTokens);
+  const equalStepDeltas = complete
+    .filter((p) => p.bare.steps === p.plugin.steps && p.bare.contextTokens > 0)
+    .map((p) => (p.plugin.contextTokens - p.bare.contextTokens) / p.bare.contextTokens);
+  const pairStats = stats(pairDeltas);
+  const equalStats = stats(equalStepDeltas);
+  const share = (value) => (totalDelta ? value / totalDelta : 0);
+
   return {
     pairs: pairs.length,
     bare,
     plugin,
-    totalReduction,
+    totalReduction: bare.contextTokens > 0 ? (bare.contextTokens - plugin.contextTokens) / bare.contextTokens : 0,
     degraded: pairs.filter((p) => p.degraded).length,
     zeroDegradation: pairs.length > 0 && pairs.every((p) => !p.degraded),
     qualityGate:
@@ -193,12 +253,41 @@ export function summarizeReal(results) {
       pairs.every((p) => p.plugin.testsUnchanged) &&
       plugin.publicOk === plugin.runs &&
       plugin.hiddenOk === plugin.runs,
+    decomposition: {
+      completePairs: complete.length,
+      bareTokens: pairedBareTokens,
+      pluginTokens: pairedPluginTokens,
+      totalDelta,
+      totalDeltaShare: pairedBareTokens ? totalDelta / pairedBareTokens : 0,
+      bareSteps: pairedBareSteps,
+      pluginSteps: pairedPluginSteps,
+      barePerStep,
+      pluginPerStep,
+      stepEffect,
+      stepShare: share(stepEffect),
+      perStepEffect,
+      perStepShare: share(perStepEffect),
+      equalStepPairs: equalStepDeltas.length,
+      equalStepMean: equalStats.mean,
+      pairMean: pairStats.mean,
+      pairMedian: pairStats.median,
+      ci95: pairStats.ci95,
+      reducedCalls: plugin.reducedCalls,
+      observedToolCalls: plugin.observedToolCalls,
+      savedTokens: plugin.savedTokens,
+      hitRate: plugin.observedToolCalls ? plugin.reducedCalls / plugin.observedToolCalls : 0,
+      savedShare: plugin.contextTokens ? plugin.savedTokens / plugin.contextTokens : 0,
+    },
     pairsDetail: pairs,
   };
 }
 
 export function renderRealReport({ results, model, generatedAt = new Date().toISOString() }) {
   const s = summarizeReal(results);
+  const d = s.decomposition;
+  const int = (n) => Math.round(n).toLocaleString("en-US");
+  const pct = (n) => `${(n * 100).toFixed(1)}%`;
+  const signedPct = (n) => `${n >= 0 ? "+" : ""}${(n * 100).toFixed(1)}%`;
   const lines = [];
   lines.push("# Real-repo validation — SLICE-X L1");
   lines.push("");
@@ -218,15 +307,15 @@ export function renderRealReport({ results, model, generatedAt = new Date().toIS
   lines.push("");
   lines.push("## Per run");
   lines.push("");
-  lines.push("| Task | Repeat | Bare | Plugin | Bare tokens | Plugin tokens | Δ | Tests unchanged |");
-  lines.push("|---|---:|---|---|---:|---:|---:|---|");
+  lines.push("| Task | Repeat | Bare | Plugin | Bare tokens | Plugin tokens | Δ | Bare steps | Plugin steps | Tests unchanged |");
+  lines.push("|---|---:|---|---|---:|---:|---:|---:|---:|---|");
   for (const pair of s.pairsDetail) {
     const delta =
       pair.bare.contextTokens > 0
         ? `${(((pair.plugin.contextTokens - pair.bare.contextTokens) / pair.bare.contextTokens) * 100).toFixed(1)}%`
         : "n/a";
     lines.push(
-      `| ${pair.task} | ${pair.repeat} | ${pair.bare.accepted ? "pass" : "fail"} | ${pair.plugin.accepted ? "pass" : "fail"} | ${pair.bare.contextTokens.toLocaleString("en-US")} | ${pair.plugin.contextTokens.toLocaleString("en-US")} | ${delta} | ${pair.plugin.testsUnchanged ? "yes" : "no"} |`,
+      `| ${pair.task} | ${pair.repeat} | ${pair.bare.accepted ? "pass" : "fail"} | ${pair.plugin.accepted ? "pass" : "fail"} | ${int(pair.bare.contextTokens)} | ${int(pair.plugin.contextTokens)} | ${delta} | ${pair.bare.steps} | ${pair.plugin.steps} | ${pair.plugin.testsUnchanged ? "yes" : "no"} |`,
     );
   }
   lines.push("");
@@ -236,19 +325,58 @@ export function renderRealReport({ results, model, generatedAt = new Date().toIS
   lines.push("|---|---:|---:|---:|---:|---:|---:|---:|");
   for (const [name, arm] of [["bare", s.bare], ["plugin", s.plugin]]) {
     lines.push(
-      `| ${name} | ${arm.accepted}/${arm.runs} | ${arm.publicOk}/${arm.runs} | ${arm.hiddenOk}/${arm.runs} | ${arm.testsUnchanged}/${arm.runs} | ${arm.contextTokens.toLocaleString("en-US")} | ${arm.outputTokens.toLocaleString("en-US")} | $${arm.cost.toFixed(6)} |`,
+      `| ${name} | ${arm.accepted}/${arm.runs} | ${arm.publicOk}/${arm.runs} | ${arm.hiddenOk}/${arm.runs} | ${arm.testsUnchanged}/${arm.runs} | ${int(arm.contextTokens)} | ${int(arm.outputTokens)} | $${arm.cost.toFixed(6)} |`,
     );
   }
   lines.push("");
-  lines.push(`**Total context reduction:** ${(s.totalReduction * 100).toFixed(1)}%.`);
+  lines.push("## Decomposition");
+  lines.push("");
+  lines.push("| Complete-pair quantity | Bare | Plugin |");
+  lines.push("|---|---:|---:|");
+  lines.push(`| Context tokens | ${int(d.bareTokens)} | ${int(d.pluginTokens)} |`);
+  lines.push(`| Steps | ${d.bareSteps} | ${d.pluginSteps} |`);
+  lines.push(`| Tokens per step | ${int(d.barePerStep)} | ${int(d.pluginPerStep)} |`);
+  lines.push("");
+  lines.push(
+    `**Total delta:** ${int(d.totalDelta)} (${signedPct(d.totalDeltaShare)}). ` +
+      `Step effect ${int(d.stepEffect)} (${pct(d.stepShare)}); per-step effect ${int(d.perStepEffect)} (${pct(d.perStepShare)}).`,
+  );
+  lines.push("");
+  lines.push(
+    `**Equal-step pairs:** ${d.equalStepPairs}, mean delta ${signedPct(d.equalStepMean)}. ` +
+      `**Pair-level:** mean ${signedPct(d.pairMean)}, median ${signedPct(d.pairMedian)}, bootstrap 95% CI [${signedPct(d.ci95[0])}, ${signedPct(d.ci95[1])}].`,
+  );
+  lines.push("");
+  lines.push(
+    `**Reduction hit rate:** ${d.reducedCalls}/${d.observedToolCalls} tool calls (${pct(d.hitRate)}); ` +
+      `${int(d.savedTokens)} tokens saved in total (${pct(d.savedShare)} of plugin context).`,
+  );
+  lines.push("");
+  lines.push(
+    "A total-token delta without this decomposition is not attributable to the adapter: trajectory length dominates when the lever is small.",
+  );
   lines.push("");
   lines.push("## Limits");
   lines.push("");
   lines.push("- This is evidence of zero observed degradation on the tested run set, not a proof for all tasks.");
-  lines.push("- The model is stochastic; repeat and task count bound the claim.");
+  lines.push("- The model is stochastic; the pair-level CI bounds the efficiency claim, and a CI spanning zero is neither harm nor benefit.");
   lines.push("- The plugin is L1: it reduces tool output; it does not implement Code Mode or history replacement.");
   lines.push("");
   return lines.join("\n");
+}
+
+export function attachMetrics(root, results) {
+  return results.map((result) => {
+    if (result.observedToolCalls !== undefined) return result;
+    const metrics = readMetrics(join(root, result.arm, result.task));
+    const toolMetrics = metrics.filter((m) => m.tool);
+    return {
+      ...result,
+      observedToolCalls: toolMetrics.length,
+      reducedCalls: toolMetrics.filter((m) => m.reduced).length,
+      savedTokens: toolMetrics.reduce((n, m) => n + (m.saved ?? 0), 0),
+    };
+  });
 }
 
 export function writeRealResults(root, results, report) {

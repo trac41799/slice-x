@@ -21,8 +21,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - Real-repo zero-degradation gate (`npm run real:validate`): 5 reversible
   regressions in `optcompact` v0.5.0, hidden tests, tests-unchanged check,
   paired bare/plugin arms. 10/10 pairs accepted after one infrastructure rerun;
-  total context +4.4% on the nine complete pairs
-  (`docs/qa/real-validation-2026-11-30.md`).
+  total context +4.4% on the nine complete pairs, 92.6% of it step count, with
+  no detectable per-step effect (`docs/qa/real-validation-2026-11-30.md`,
+  `docs/qa/rca-real-token-2026-11-30.md`).
 
 ### Changed
 
@@ -30,6 +31,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - The pilot report keeps 6.3% total and 52.0% working-set figures together;
   working-set reduction is diagnostic only.
 - `npm run check` now runs the surface-budget check.
+- Real-repo reports decompose the token delta into step count and per-step
+  effect, report the reduction hit rate, and reset each task directory so a
+  repeat never inherits the previous run.
 
 ## [0.2.0] - 2026-11-30
 

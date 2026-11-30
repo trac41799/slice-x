@@ -43,5 +43,7 @@ harness.
 
 `docs/qa/real-validation-2026-11-30.md`: 5 reversible regressions in
 `optcompact` v0.5.0, 2 repeats, 2 arms. Plugin and bare both accepted 10/10
-pairs; no degradation. Total context rose 4.4% on the nine complete pairs, so
-the L1 label carries no efficiency claim on real repositories.
+pairs; no degradation. Total context rose 4.4% on the nine complete pairs, but
+92.6% of that was two extra steps and equal-step pairs averaged −0.3% (CI spans
+zero). L1 carries no efficiency claim on real repositories;
+`docs/qa/rca-real-token-2026-11-30.md` has the attribution.

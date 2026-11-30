@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { prepareRealTask } from "../src/real-fixtures.js";
@@ -40,6 +40,36 @@ test("a real task is mutated to the buggy behavior", () => {
   }
 });
 
+test("a repeat starts from a clean copy, not the previous run", () => {
+  const root = mkdtempSync(join(tmpdir(), "slicex-real-"));
+  try {
+    const repo = fakeRepo(root);
+    const first = prepareRealTask({
+      root,
+      taskId: "occupancy-zero",
+      arm: "bare",
+      baseRepo: repo,
+    });
+    writeFileSync(join(first.dir, "STRAY.txt"), "left by the agent");
+    mkdirSync(join(first.dir, ".slicex"), { recursive: true });
+    writeFileSync(join(first.dir, ".slicex", "metrics.jsonl"), "{}\n");
+
+    const second = prepareRealTask({
+      root,
+      taskId: "occupancy-zero",
+      arm: "bare",
+      baseRepo: repo,
+    });
+    assert.equal(second.dir, first.dir);
+    assert.equal(existsSync(join(second.dir, "STRAY.txt")), false);
+    assert.equal(existsSync(join(second.dir, ".slicex", "metrics.jsonl")), false);
+    const source = readFileSync(join(second.dir, "packages/core/src/occupancy.ts"), "utf8");
+    assert.match(source, /input\.providerTokens >= 0/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("zero degradation requires the plugin never to fail where bare passes", () => {
   const result = (arm, accepted, task = "a", repeat = 1) => ({
     task,
@@ -52,6 +82,11 @@ test("zero degradation requires the plugin never to fail where bare passes", () 
     contextTokens: 100,
     outputTokens: 10,
     cost: 0.01,
+    steps: 2,
+    toolCalls: 2,
+    reducedCalls: 0,
+    observedToolCalls: 2,
+    savedTokens: 0,
   });
   const good = summarizeReal([result("bare", true), result("plugin", true)]);
   assert.equal(good.zeroDegradation, true);
@@ -60,4 +95,39 @@ test("zero degradation requires the plugin never to fail where bare passes", () 
   assert.equal(bad.degraded, 1);
   const bothFail = summarizeReal([result("bare", false), result("plugin", false)]);
   assert.equal(bothFail.zeroDegradation, true);
+});
+
+test("the report attributes the delta to steps before tokens per step", () => {
+  const result = (arm, steps, tokens, reducedCalls = 0) => ({
+    task: "a",
+    arm,
+    repeat: 1,
+    accepted: true,
+    publicOk: true,
+    hiddenOk: true,
+    testsUnchanged: true,
+    contextTokens: tokens,
+    outputTokens: 0,
+    cost: 0,
+    steps,
+    toolCalls: steps,
+    reducedCalls,
+    observedToolCalls: steps,
+    savedTokens: reducedCalls * 500,
+  });
+  // Two extra steps at the bare per-step rate explain the whole delta.
+  const stepDriven = summarizeReal([
+    result("bare", 2, 2_000),
+    result("plugin", 4, 4_000, 1),
+  ]);
+  assert.equal(stepDriven.decomposition.totalDelta, 2_000);
+  assert.equal(stepDriven.decomposition.stepEffect, 2_000);
+  assert.equal(stepDriven.decomposition.perStepEffect, 0);
+  assert.equal(stepDriven.decomposition.stepShare, 1);
+  assert.equal(stepDriven.decomposition.hitRate, 0.25);
+
+  // Equal steps isolate the per-step effect.
+  const perStep = summarizeReal([result("bare", 2, 2_000), result("plugin", 2, 1_800)]);
+  assert.equal(perStep.decomposition.stepEffect, 0);
+  assert.equal(perStep.decomposition.perStepEffect, -200);
 });

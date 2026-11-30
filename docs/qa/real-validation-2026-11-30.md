@@ -58,23 +58,33 @@ unchanged **10/10**.
 
 On the nine complete pairs of the primary run:
 
-| Arm | Context tokens | Output tokens | Steps | Tool calls | Cost |
-|---|---:|---:|---:|---:|---:|
-| bare | 3,142,922 | 3,716 | 49 | 46 | $0.1328 |
-| plugin | 3,281,509 | 5,459 | 51 | 55 | $0.1466 |
+| Arm | Context tokens | Output tokens | Steps | Tokens/step | Tool calls | Cost |
+|---|---:|---:|---:|---:|---:|---:|
+| bare | 3,142,922 | 3,716 | 49 | 64,141 | 46 | $0.1328 |
+| plugin | 3,281,509 | 5,459 | 51 | 64,343 | 55 | $0.1466 |
 
-**Total context: +4.4% for the plugin** (the 10-pair total reads +14.3% only
-because the failed bare run contributed 0 tokens; that figure is not meaningful).
+**Total delta: +138,587 (+4.4%).** Decomposed:
 
-Why the reduction lever barely fired: of 58 plugin-arm tool calls, **2** were
-above the reduction threshold, both `bash`, saving 17,609 tokens gross. Reads
-and edits stayed under `resultTokensMax`. The plugin then used 9 more tool calls
-and 2 more steps, so tool-result savings were outweighed by trajectory variance.
+| Component | Tokens | Share of delta |
+|---|---:|---:|
+| Two extra steps × 64,141 | 128,283 | **92.6%** |
+| Per-step difference (+0.3%) | 10,304 | 7.4% |
 
-This is a negative efficiency result at L1 on small real tasks, and it is
-consistent with ADR-0013: total tokens are the primary KPI. The synthetic
-pilot's −6.3% remains true for its tasks (`docs/qa/pilot-2026-11-30.md`); it does
-not transfer to this real set.
+The extra steps are trajectory noise, not a reduction side effect: the two
+truncation events happened in equal-step runs, and unequal-step pairs move with
+step direction (fidelity +1 step ≈ +27%; checkpoint +2 ≈ +26.5%; distortion
+−2 ≈ −28.3%). Equal-step pairs average **−0.3%**. Pair-level mean is +5.8%,
+median +6.2%, bootstrap 95% CI **[−6.7%, +17.6%]** — it spans zero. The 10-pair
+figure of +14.3% is an artifact of the failed bare run contributing 0 tokens.
+
+Why the lever barely fired: of 58 plugin-arm tool calls, **2** were above the
+4,000-token threshold, both `bash`, each 12,800 → 4,000, saving **17,609 tokens
+(0.5% of plugin context)**. Reads and edits stayed under `resultTokensMax`.
+The first step already carries ~61K tokens of harness surface (system prompt,
+tool schemas, instructions) in both arms; L1 cannot touch it.
+
+Full attribution and countermeasures:
+[`rca-real-token-2026-11-30.md`](rca-real-token-2026-11-30.md).
 
 ## Limits
 
@@ -91,7 +101,10 @@ not transfer to this real set.
 ## Verdict
 
 - **Quality:** the L1 adapter did not reduce task completion on the tested set.
-- **Efficiency:** not demonstrated on real repositories; the claim stays with
-  the synthetic pilot and is scoped there.
-- **Next lever:** make the reduction threshold reach `read`/`edit` payloads, or
-  move to L2. Changing the threshold needs a rerun of this gate.
+- **Efficiency:** no detectable per-step effect. The +4.4% total is 92.6% step
+  count; the pair-level CI spans zero. The synthetic −6.3% was step-matched
+  (24/24 steps) and stays scoped there.
+- **Claim:** L1 is a quality-preserving adapter, not an efficiency mechanism on
+  real repositories.
+- **Next lever:** L2, or a surface audit of the 61K/step harness. Lowering the
+  truncation threshold only moves a 0.5% lever and needs a new quality gate.

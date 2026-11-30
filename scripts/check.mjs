@@ -158,6 +158,7 @@ const required = [
   "docs/qa/pilot-2026-11-30.md",
   "docs/qa/spec-review-2026-11-30.md",
   "docs/qa/real-validation-2026-11-30.md",
+  "docs/qa/rca-real-token-2026-11-30.md",
   "docs/qa/terminal-bench.md",
   "docs/adr/0011-opencode-tool-boundary.md",
   "docs/adr/0012-baseline-adjusted-occupancy.md",
