@@ -88,8 +88,9 @@ the conditional on-demand skill proxy, and fails without it
 
 The redesigned MCP browser holdout (compact results + browser recipe) cuts
 **86.8%** (82,805 → 10,914) with quality passing. Against an already-lean 4-tool
-bare the floor is **3.4–10.9%**. The >50% claim is therefore
-**surface-dependent, not universal** (`docs/qa/l2-mcp-2026-11-30.md`).
+bare the content-compressed floor is **47.3%** (capacity 60.0%, retention
+14.5%). The >50% claim is therefore **surface-dependent, not universal**
+(`docs/qa/l2-mcp-2026-11-30.md`).
 [docs/11-conformance.md](docs/11-conformance.md) states the level.
 
 The X-plane primitives for a future L2 harness are in place:

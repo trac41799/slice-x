@@ -126,18 +126,63 @@ function abs(dir, filePath) {
   return isAbsolute(value) ? value : join(dir, value);
 }
 
-function readFile(dir, filePath, offset = 1, limit = 200) {
+function readFile(dir, filePath, offset, limit, compress = false) {
   const path = abs(dir, filePath);
   if (!existsSync(path)) return `File not found: ${filePath}`;
   try {
     if (statSync(path).isDirectory()) return `Path is a directory: ${filePath}. Use the list tool.`;
     const lines = readFileSync(path, "utf8").split(/\r?\n/);
-    const start = Math.max(0, Number(offset || 1) - 1);
-    const slice = lines.slice(start, start + Number(limit || 200));
+    const hasWindow = offset !== undefined || limit !== undefined;
+    if (compress && !hasWindow && lines.length > 40) {
+      const symbols = [];
+      lines.forEach((line, index) => {
+        const match = line.match(
+          /^(?:export\s+)?(?:async\s+)?(function|class|interface|type|const)\s+([A-Za-z0-9_]+)/,
+        );
+        if (match) symbols.push({ kind: match[1], name: match[2], line: index + 1 });
+      });
+      symbols.sort((a, b) => (a.kind === "const" ? 1 : 0) - (b.kind === "const" ? 1 : 0) || a.line - b.line);
+      return clip(
+        `file: ${filePath} (${lines.length} lines)\nSYMBOLS:\n${symbols
+          .slice(0, 30)
+          .map((symbol) => `- ${symbol.name} [${symbol.line}]`)
+          .join("\n") || "(none)"}\n... read a window with offset/limit ...\n${lines
+          .slice(0, 20)
+          .map((line, index) => `${index + 1}: ${line}`)
+          .join("\n")}`,
+        4000,
+      );
+    }
+    const start = Math.max(0, Number(offset ?? 1) - 1);
+    const slice = lines.slice(start, start + Number(limit ?? 200));
     return clip(slice.map((line, index) => `${start + index + 1}: ${line}`).join("\n"), 8000);
   } catch (error) {
     return `Read failed: ${error.message}`;
   }
+}
+
+/**
+ * Test output is mostly passing-test noise. The lean arm keeps the counts and
+ * the failure evidence, not the full TAP stream.
+ */
+export function summarizeTestOutput(command, output) {
+  if (!/\b(node\s+--test|npm\s+(run\s+)?test|pnpm\s+test|yarn\s+test|npx\s+.*test)/.test(command)) {
+    return output;
+  }
+  const text = String(output ?? "");
+  const pass = text.match(/ℹ pass (\d+)/)?.[1] ?? text.match(/# pass (\d+)/)?.[1];
+  const fail = text.match(/ℹ fail (\d+)/)?.[1] ?? text.match(/# fail (\d+)/)?.[1];
+  const exit = text.match(/\[exit (\d+)\]/)?.[1];
+  if (pass === undefined || fail === undefined) return output;
+  if (Number(fail) === 0) {
+    return `Tests: ${pass} pass, 0 fail${exit ? ` (exit ${exit})` : ""}.`;
+  }
+  const failures = text
+    .split(/\r?\n/)
+    .filter((line) => /✖|not ok|AssertionError|expected|actual|Error/.test(line))
+    .slice(0, 20)
+    .join("\n");
+  return `Tests: ${pass} pass, ${fail} fail${exit ? ` (exit ${exit})` : ""}.\n${failures}`;
 }
 
 function writeFile(dir, filePath, content) {
@@ -247,10 +292,16 @@ export async function executeTool({ name, args = {}, dir, state = {} }) {
   };
 
   switch (name) {
-    case "bash":
-      return compress("bash", runBash(dir, String(args.command ?? "")));
+    case "bash": {
+      const command = String(args.command ?? "");
+      const output = runBash(dir, command);
+      return compress("bash", state.compress ? summarizeTestOutput(command, output) : output);
+    }
     case "read":
-      return compress("read", readFile(dir, String(args.filePath ?? ""), args.offset, args.limit));
+      return compress(
+        "read",
+        readFile(dir, String(args.filePath ?? ""), args.offset, args.limit, state.compress),
+      );
     case "write":
       return writeFile(dir, String(args.filePath ?? ""), String(args.content ?? ""));
     case "edit":

@@ -64,9 +64,10 @@ browser-only task. Before the redesign it cut only **4.8%** (111,465 → 106,099
 after compact MCP results (names-only list, required-only schema, summary +
 artifact) and an on-demand browser recipe it measured **82,805 → 10,914
 (−86.8%)**, both accepted. An already-lean 4-tool bare measured
-**3.4–10.9%** across two runs. The >50% claim is therefore
-**surface- and task-dependent**, not universal: it holds when the bare harness
-carries a large fixed surface or an MCP surface that can be compacted and paired
-with a recipe; it does not hold against an already-lean, short-context baseline.
-Attribution: `docs/qa/rca-real-token-2026-11-30.md`; practice assessment:
+**47.3%** with content compression (capacity 60.0%, retention 14.5%), still not
+a reliable 50%. The >50% claim is therefore **surface- and task-dependent**, not
+universal: it holds when the bare harness carries a large fixed surface or an
+MCP surface that can be compacted and paired with a recipe; it does not hold
+reliably against an already-lean, short-context baseline. Attribution:
+`docs/qa/rca-real-token-2026-11-30.md`; practice assessment:
 `docs/qa/context-compaction-2026-11-30.md`.

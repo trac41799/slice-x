@@ -8,6 +8,7 @@ import {
   executeTool,
   FULL_TOOLS,
   LEAN_TOOLS,
+  summarizeTestOutput,
 } from "../src/api-tools.js";
 
 function tempRepo() {
@@ -72,6 +73,45 @@ test("lean compression stores large results as artifacts", async () => {
   });
   assert.match(out, /full output: \.slicex\/artifacts\//);
   assert.equal(readdirSync(join(dir, ".slicex", "artifacts")).length, 1);
+});
+
+test("a large source read becomes a symbol map plus a window", async () => {
+  const dir = tempRepo();
+  const lines = Array.from({ length: 60 }, (_, index) => `// filler ${index + 1}`);
+  lines[49] = "export function targetFunction() { return 42; }";
+  writeFileSync(join(dir, "big.ts"), lines.join("\n"));
+  const mapped = await executeTool({
+    name: "read",
+    args: { filePath: "big.ts" },
+    dir,
+    state: { compress: true },
+  });
+  assert.match(mapped, /SYMBOLS/);
+  assert.match(mapped, /targetFunction \[50\]/);
+  assert.doesNotMatch(mapped, /return 42/);
+  const window = await executeTool({
+    name: "read",
+    args: { filePath: "big.ts", offset: 48, limit: 4 },
+    dir,
+    state: { compress: true },
+  });
+  assert.match(window, /return 42/);
+  const full = await executeTool({ name: "read", args: { filePath: "big.ts" }, dir });
+  assert.match(full, /targetFunction/);
+  assert.match(full, /return 42/);
+});
+
+test("test output is summarized to counts and failures", () => {
+  const pass = summarizeTestOutput("node --test packages/core/test", "ℹ pass 59\nℹ fail 0\n[exit 0]");
+  assert.equal(pass, "Tests: 59 pass, 0 fail (exit 0).");
+  const fail = summarizeTestOutput(
+    "node --test packages/core/test",
+    "ℹ pass 58\nℹ fail 1\n✖ zero tokens\nAssertionError: expected surface\n[exit 1]",
+  );
+  assert.match(fail, /58 pass, 1 fail/);
+  assert.match(fail, /zero tokens/);
+  assert.doesNotMatch(fail, /pass 1\b/);
+  assert.equal(summarizeTestOutput("echo hello", "hello"), "hello");
 });
 
 test("the bare system prompt lists skills and forbids installs", () => {
