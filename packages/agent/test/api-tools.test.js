@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
@@ -59,6 +59,19 @@ test("the skill tool loads the repo skill on demand", async () => {
   writeFileSync(join(dir, "docs", "skills", "repo-conventions.md"), "export const OCCUPANCY_REVISION = 7;");
   const out = await executeTool({ name: "skill", args: { name: "repo-conventions" }, dir });
   assert.match(out, /OCCUPANCY_REVISION = 7/);
+});
+
+test("lean compression stores large results as artifacts", async () => {
+  const dir = tempRepo();
+  writeFileSync(join(dir, "big.txt"), "x".repeat(3000));
+  const out = await executeTool({
+    name: "read",
+    args: { filePath: "big.txt" },
+    dir,
+    state: { compress: true },
+  });
+  assert.match(out, /full output: \.slicex\/artifacts\//);
+  assert.equal(readdirSync(join(dir, ".slicex", "artifacts")).length, 1);
 });
 
 test("the bare system prompt lists skills and forbids installs", () => {

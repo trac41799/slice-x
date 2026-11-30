@@ -14,7 +14,7 @@ rl.on("line", (line) => {
     result = { protocolVersion: "2024-11-05", capabilities: {}, serverInfo: { name: "fake", version: "1" } };
   }
   if (msg.method === "tools/list") {
-    result = { tools: [{ name: "echo", description: "echo", inputSchema: { type: "object", properties: { text: { type: "string" } } } }] };
+    result = { tools: [{ name: "echo", description: "echo", inputSchema: { type: "object", properties: { text: { type: "string" } }, required: ["text"] } }] };
   }
   if (msg.method === "tools/call") {
     result = { content: [{ type: "text", text: String(msg.params.arguments?.text ?? "") }] };

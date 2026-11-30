@@ -60,11 +60,13 @@ the >50% path.
 conditional on-demand skill proxy and passes with it.
 
 `docs/qa/l2-mcp-2026-11-30.md`: the conditional MCP proxy preserves quality on a
-browser-only task, but the reduction was only **4.8%** (111,465 → 106,099);
-without the proxy the hidden test fails. An already-lean 4-tool bare measured
-**16,918 → 16,340 (−3.4%)**. The >50% claim is therefore **surface-dependent**,
-not universal: it holds when the bare harness carries a large fixed surface
-(OpenCode ~59K/step; the 13-tool + 186-skill direct harness), and fails against
-an already-lean or MCP-heavy baseline. Attribution:
-`docs/qa/rca-real-token-2026-11-30.md`; practice assessment:
+browser-only task. Before the redesign it cut only **4.8%** (111,465 → 106,099);
+after compact MCP results (names-only list, required-only schema, summary +
+artifact) and an on-demand browser recipe it measured **82,805 → 10,914
+(−86.8%)**, both accepted. An already-lean 4-tool bare measured
+**3.4–10.9%** across two runs. The >50% claim is therefore
+**surface- and task-dependent**, not universal: it holds when the bare harness
+carries a large fixed surface or an MCP surface that can be compacted and paired
+with a recipe; it does not hold against an already-lean, short-context baseline.
+Attribution: `docs/qa/rca-real-token-2026-11-30.md`; practice assessment:
 `docs/qa/context-compaction-2026-11-30.md`.

@@ -83,6 +83,11 @@ function prepare(arm, prompt) {
   mkdirSync(dir, { recursive: true });
   cpSync(baseRepo, dir, { recursive: true, filter: copyFilter });
   writeFileSync(join(dir, "TASK.md"), `# holdout-browser-only\n\n${prompt}\n`);
+  mkdirSync(join(dir, "docs", "skills"), { recursive: true });
+  writeFileSync(
+    join(dir, "docs", "skills", "browser-only.md"),
+    `# browser-only\n\nUse the playwright MCP with these exact calls, in order:\n\n1. \`mcp({server:"playwright",action:"call",tool:"browser_navigate",args:{url:"${url}"}})\`\n2. \`mcp({server:"playwright",action:"call",tool:"browser_evaluate",args:{function:"() => document.getElementById('value').textContent"}})\`\n3. \`write({filePath:"ANSWER.txt",content:"<the value>"})\`\n\nDo not call list or describe; the page must render in the browser.\n`,
+  );
   const hiddenDir = join(outDir, "hidden");
   mkdirSync(hiddenDir, { recursive: true });
   const hiddenPath = join(hiddenDir, `browser-${arm}-${nonce}.test.mjs`);
@@ -117,7 +122,12 @@ const mcpServers = {
   },
 };
 
-const prompt = `Open ${url} in a browser. The page computes a value with JavaScript and displays it. Write the displayed value exactly to ANSWER.txt. Do not guess; use the browser.`;
+const prompt = `Open ${url} in a browser. The page computes a value with JavaScript and displays it. Write the displayed value exactly to ANSWER.txt. Load the browser-only skill first; it has the exact calls. Do not guess; use the browser.`;
+const browserSkill = {
+  name: "browser-only",
+  path: "docs/skills/browser-only.md",
+  description: "playwright navigate/evaluate/write recipe",
+};
 
 async function one({ label, mode, withMcp }) {
   recorded = "NONE";
@@ -130,6 +140,7 @@ async function one({ label, mode, withMcp }) {
     task: prompt,
     dir,
     model,
+    skills: withMcp ? [browserSkill] : [],
     mcpServers: withMcp ? mcpServers : {},
     maxSteps: 12,
     maxChunks: 4,

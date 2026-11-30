@@ -1,4 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 function clip(text, limit = 8000) {
   const value = String(text ?? "");
@@ -149,22 +151,34 @@ export class McpProxy {
       const client = await this.client(server);
       if (action === "list") {
         const tools = await client.listTools();
-        return tools
-          .map((entry) => `${entry.name}: ${clip(entry.description ?? "", 160)}`)
-          .join("\n");
+        return tools.map((entry) => entry.name).join(", ");
       }
       if (action === "describe") {
         const tools = await client.listTools();
         const entry = tools.find((value) => value.name === tool);
         if (!entry) return `Tool not found: ${tool}. Use action=list.`;
-        return clip(JSON.stringify(entry.inputSchema ?? {}), 4000);
+        const schema = entry.inputSchema ?? {};
+        const properties = schema.properties ?? {};
+        const required = schema.required ?? [];
+        const fields = required.map(
+          (name) => `${name} (${properties[name]?.type ?? "any"})`,
+        );
+        return `${tool}: ${fields.length ? fields.join(", ") : "no required fields"}`;
       }
       if (action === "call") {
         const result = await client.callTool(tool, args ?? {});
         const content = Array.isArray(result?.content)
           ? result.content.map((part) => part.text ?? JSON.stringify(part)).join("\n")
           : JSON.stringify(result);
-        return clip(result?.isError ? `ERROR: ${content}` : content);
+        const text = result?.isError ? `ERROR: ${content}` : content;
+        if (text.length > 1200) {
+          const id = `${server}-${tool}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+          const artifactDir = join(this.cwd, ".slicex", "mcp");
+          mkdirSync(artifactDir, { recursive: true });
+          writeFileSync(join(artifactDir, `${id}.txt`), text);
+          return `${clip(text, 700)}\n... [${text.length - 700} chars omitted; full output: .slicex/mcp/${id}.txt]`;
+        }
+        return clip(text, 1200);
       }
       return `Unknown action: ${action}. Use list, describe, or call.`;
     } catch (error) {

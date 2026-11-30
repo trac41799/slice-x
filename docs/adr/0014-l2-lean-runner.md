@@ -83,10 +83,10 @@ on-demand proxy is part of the design, not an optional extra. Full table:
 
 ## Addendum — measured limit (2026-11-30)
 
-The conditional `mcp` proxy (lazy stdio; list/describe/call) preserves quality on
-a browser-only task but measured only **111,465 → 106,099 (−4.8%)**; without the
-proxy the hidden test fails. An already-lean 4-tool bare measured **16,918 →
-16,340 (−3.4%)**. The 50% win is the fixed-surface removal, not the reset; it is
-**not universal**. The next lever for these cases is compact MCP results
-(summary + artifact handle) and an on-demand browser recipe, not a larger reset.
-Full table: `docs/qa/l2-mcp-2026-11-30.md`.
+The conditional `mcp` proxy (lazy stdio; list/describe/call) preserves quality
+on a browser-only task. Before the redesign it measured only
+**111,465 → 106,099 (−4.8%)**; after compact results (names-only list,
+required-only schema, summary + artifact) and an on-demand browser recipe it
+measured **82,805 → 10,914 (−86.8%)**, both accepted. An already-lean 4-tool
+bare measured **3.4–10.9%** across two runs. The 50% win is surface- and
+task-dependent, not universal. Full table: `docs/qa/l2-mcp-2026-11-30.md`.

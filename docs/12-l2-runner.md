@@ -75,12 +75,13 @@ green). Full table: [`qa/l2-holdout-2026-11-30.md`](../qa/l2-holdout-2026-11-30.
 ### MCP and the 50% floor
 
 A conditional `mcp` tool (lazy stdio; `list`/`describe`/`call`) preserves
-quality on a browser-only task, but the token reduction was only
-**111,465 → 106,099 (−4.8%)**: the MCP outputs and 32-step trajectory dominate.
-Without the proxy the hidden test fails. An already-lean 4-tool bare measured
-**16,918 → 16,340 (−3.4%)**. The >50% win is the fixed-surface removal, not the
-reset; it is not universal. Full table:
-[`qa/l2-mcp-2026-11-30.md`](../qa/l2-mcp-2026-11-30.md).
+quality on a browser-only task. Before the redesign it cut only **4.8%**
+(111,465 → 106,099) because the MCP outputs and 32-step trajectory dominated.
+After compact results (names-only list, required-only schema, summary +
+artifact) and an on-demand browser recipe, the task measured
+**82,805 → 10,914 (−86.8%)** with both arms accepted. The already-lean 4-tool
+bare floor is **3.4–10.9%**. The >50% win is surface- and task-dependent, not
+universal. Full table: [`qa/l2-mcp-2026-11-30.md`](../qa/l2-mcp-2026-11-30.md).
 
 ## Limits
 

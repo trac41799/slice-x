@@ -99,6 +99,7 @@ export function skillCatalogue() {
     // No global catalogue is fine; the repo skill is still listed.
   }
   out.push({ name: "repo-conventions", description: "Project conventions for source changes." });
+  out.push({ name: "browser-only", description: "Browser automation recipe for the playwright MCP." });
   return out;
 }
 
@@ -228,19 +229,36 @@ function globFiles(dir, pattern) {
 }
 
 export async function executeTool({ name, args = {}, dir, state = {} }) {
+  const compress = (tool, output) => {
+    const text = String(output ?? "");
+    if (!state.compress || text.length <= 1500) return output;
+    if (String(args.filePath ?? "").includes(".slicex/artifacts/")) return output;
+    if (String(args.command ?? "").includes(".slicex/artifacts/")) return output;
+    const id = `${tool}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    const rel = `.slicex/artifacts/${id}.txt`;
+    try {
+      const path = join(dir, rel);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, text);
+    } catch {
+      return output;
+    }
+    return `${text.slice(0, 700)}\n... [${text.length - 1000} chars omitted; full output: ${rel}] ...\n${text.slice(-300)}`;
+  };
+
   switch (name) {
     case "bash":
-      return runBash(dir, String(args.command ?? ""));
+      return compress("bash", runBash(dir, String(args.command ?? "")));
     case "read":
-      return readFile(dir, String(args.filePath ?? ""), args.offset, args.limit);
+      return compress("read", readFile(dir, String(args.filePath ?? ""), args.offset, args.limit));
     case "write":
       return writeFile(dir, String(args.filePath ?? ""), String(args.content ?? ""));
     case "edit":
       return editFile(dir, String(args.filePath ?? ""), String(args.oldString ?? ""), String(args.newString ?? ""));
     case "grep":
-      return grep(dir, String(args.pattern ?? ""), String(args.path ?? "."));
+      return compress("grep", grep(dir, String(args.pattern ?? ""), String(args.path ?? ".")));
     case "glob":
-      return globFiles(dir, String(args.pattern ?? "*"));
+      return compress("glob", globFiles(dir, String(args.pattern ?? "*")));
     case "list": {
       const path = abs(dir, String(args.path ?? "."));
       try {
@@ -257,7 +275,7 @@ export async function executeTool({ name, args = {}, dir, state = {} }) {
     case "webfetch": {
       try {
         const res = await fetch(String(args.url ?? ""), { signal: AbortSignal.timeout(20_000) });
-        return clip(await res.text(), 8000);
+        return compress("webfetch", clip(await res.text(), 8000));
       } catch (error) {
         return `Fetch failed: ${error.message}`;
       }

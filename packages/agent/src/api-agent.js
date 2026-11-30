@@ -149,6 +149,7 @@ export async function runLean({
 }) {
   const metrics = emptyMetrics();
   const state = createState({ task, dir });
+  state.compress = true;
   const mcpNames = Object.keys(mcpServers);
   state.mcp = mcpNames.length ? new McpProxy({ servers: mcpServers, cwd: dir }) : null;
   let finalText = "";
