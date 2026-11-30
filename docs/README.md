@@ -27,6 +27,7 @@ Read in order. Each doc is normative unless marked otherwise.
 | [qa/rca-real-token-2026-11-30](qa/rca-real-token-2026-11-30.md) | Why did the real run show +4.4%, and what do we change? |
 | [qa/l2-validation-2026-11-30](qa/l2-validation-2026-11-30.md) | Does the L2 runner cut >50% with zero quality regression? |
 | [qa/l2-holdout-2026-11-30](qa/l2-holdout-2026-11-30.md) | Does L2 hold on a second harness and a skill-dependent holdout? |
+| [qa/l2-mcp-2026-11-30](qa/l2-mcp-2026-11-30.md) | Does the MCP proxy keep >50%, and where is the floor? |
 | [qa/context-compaction-2026-11-30](qa/context-compaction-2026-11-30.md) | Are the six compaction practices real or viral? |
 | [qa/spec-review-2026-11-30](qa/spec-review-2026-11-30.md) | What did the critic find, and how was it resolved? |
 | [qa/terminal-bench](qa/terminal-bench.md) | What happened when Terminal-Bench 4.0 was attempted? |

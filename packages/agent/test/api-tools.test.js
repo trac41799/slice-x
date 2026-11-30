@@ -14,11 +14,13 @@ function tempRepo() {
   return mkdtempSync(join(tmpdir(), "slicex-api-tools-"));
 }
 
-test("lean has four tools; the full surface includes the proxy", () => {
+test("lean has four tools; the full surface includes the proxies", () => {
   assert.equal(LEAN_TOOLS.length, 4);
-  assert.equal(FULL_TOOLS.length, 13);
+  assert.equal(FULL_TOOLS.length, 14);
   assert.ok(FULL_TOOLS.some((tool) => tool.function.name === "skill"));
+  assert.ok(FULL_TOOLS.some((tool) => tool.function.name === "mcp"));
   assert.equal(LEAN_TOOLS.some((tool) => tool.function.name === "skill"), false);
+  assert.equal(LEAN_TOOLS.some((tool) => tool.function.name === "mcp"), false);
 });
 
 test("read, write, and edit round-trip", async () => {

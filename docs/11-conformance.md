@@ -57,6 +57,14 @@ the >50% path.
 `docs/qa/l2-holdout-2026-11-30.md`: a second harness (direct OpenRouter loop) on
 3 holdout tasks including a skill-dependent task accepted **3/3** and measured
 **203,195 → 29,925 (−85.3%)**. The lean surface fails the skill task without the
-conditional on-demand skill proxy and passes with it. Attribution:
+conditional on-demand skill proxy and passes with it.
+
+`docs/qa/l2-mcp-2026-11-30.md`: the conditional MCP proxy preserves quality on a
+browser-only task, but the reduction was only **4.8%** (111,465 → 106,099);
+without the proxy the hidden test fails. An already-lean 4-tool bare measured
+**16,918 → 16,340 (−3.4%)**. The >50% claim is therefore **surface-dependent**,
+not universal: it holds when the bare harness carries a large fixed surface
+(OpenCode ~59K/step; the 13-tool + 186-skill direct harness), and fails against
+an already-lean or MCP-heavy baseline. Attribution:
 `docs/qa/rca-real-token-2026-11-30.md`; practice assessment:
 `docs/qa/context-compaction-2026-11-30.md`.

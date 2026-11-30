@@ -61,6 +61,18 @@ export const SKILL_TOOL = fn(
   ["name"],
 );
 
+export const MCP_TOOL = fn(
+  "mcp",
+  "Use an on-demand MCP server. action=list shows its tools; describe shows one tool's input schema; call invokes it.",
+  {
+    server: { type: "string" },
+    action: { type: "string", enum: ["list", "describe", "call"] },
+    tool: { type: "string" },
+    args: { type: "object", additionalProperties: true, description: "Tool arguments" },
+  },
+  ["server", "action"],
+);
+
 export const FULL_TOOLS = [
   ...LEAN_TOOLS,
   fn("glob", "List files matching a glob.", { pattern: { type: "string" } }, ["pattern"]),
@@ -72,6 +84,7 @@ export const FULL_TOOLS = [
   fn("webfetch", "Fetch a URL as text.", { url: { type: "string" } }, ["url"]),
   fn("task", "Delegate a subtask.", { description: { type: "string" } }, ["description"]),
   SKILL_TOOL,
+  MCP_TOOL,
 ];
 
 const GLOBAL_SKILLS = join(process.env.USERPROFILE ?? process.env.HOME, ".agents", "skills");
@@ -89,19 +102,22 @@ export function skillCatalogue() {
   return out;
 }
 
-export function bareSystem(dir, catalogue = skillCatalogue()) {
+export function bareSystem(dir, catalogue = skillCatalogue(), mcpServers = []) {
   const skills = catalogue.map((skill) => `- ${skill.name}: ${skill.description}`).join("\n");
+  const mcp = mcpServers.length
+    ? `\nMCP servers: ${mcpServers.join(", ")}. Use the mcp tool with action=list/describe/call.`
+    : "";
   return `You are a coding agent working in ${dir}.
 
 You have these skills (load one with the skill tool before applying it):
 ${skills}
 
 If the task names a skill, call the skill tool with that name before any other tool.
-Use the available tools. Do not install packages or run build scripts. The repository is TypeScript source; run only \`node --test packages/core/test\` for verification. Do not modify tests. Reply DONE when the task is complete and the tests pass.`;
+Use the available tools. Do not install packages or run build scripts. The repository is TypeScript source; run only \`node --test packages/core/test\` for verification. Do not modify tests. Reply DONE when the task is complete and the tests pass.${mcp}`;
 }
 
 export function leanSystem() {
-  return "You are slice-x L2, a coding agent. Work in small chunks. Use the tools. If the task names a skill, call the skill tool before editing. Do not install packages or run build scripts; run only `node --test packages/core/test`. Reply DONE when the task is complete and tests pass.";
+  return "You are slice-x L2, a coding agent. Work in small chunks. Use the tools. If the task names a skill, call the skill tool before editing. If the task requires a browser or another MCP capability, use the mcp tool. Do not install packages or run build scripts; run only `node --test packages/core/test`. Reply DONE when the task is complete and tests pass.";
 }
 
 function abs(dir, filePath) {
@@ -259,6 +275,10 @@ export async function executeTool({ name, args = {}, dir, state = {} }) {
       }
       return `Skill not found: ${name}`;
     }
+    case "mcp":
+      return state.mcp
+        ? await state.mcp.handle(args)
+        : "MCP is not enabled for this run.";
     default:
       return `Unknown tool: ${name}`;
   }

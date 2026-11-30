@@ -19,7 +19,10 @@
     "real:validate": "node packages/eval/src/real-cli.js",
     "l2": "node packages/agent/src/cli.js",
     "l2:validate": "node packages/eval/src/l2-cli.js",
-    "api:validate": "node scripts/api-eval.mjs"
+    "api:validate": "node scripts/api-eval.mjs",
+    "mcp:validate": "node scripts/mcp-eval.mjs",
+    "mcp:noproxy": "node scripts/mcp-noproxy.mjs",
+    "floor:validate": "node scripts/floor-eval.mjs"
   },
   "devDependencies": {
     "ajv": "^8.20.0"

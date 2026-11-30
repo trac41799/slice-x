@@ -85,6 +85,10 @@ direct OpenRouter loop) and three holdout tasks including a skill-dependent one,
 L2 measured **203,195 → 29,925 (−85.3%), 3/3 accepted**; the skill task requires
 the conditional on-demand skill proxy, and fails without it
 (`docs/qa/l2-holdout-2026-11-30.md`).
+
+The MCP browser holdout preserves quality but only cuts **4.8%**; against an
+already-lean 4-tool bare the floor is **3.4%**. The >50% claim is therefore
+**surface-dependent, not universal** (`docs/qa/l2-mcp-2026-11-30.md`).
 [docs/11-conformance.md](docs/11-conformance.md) states the level.
 
 The X-plane primitives for a future L2 harness are in place:

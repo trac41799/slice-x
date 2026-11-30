@@ -34,6 +34,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   including a skill-dependent task. The lean surface fails that task without the
   conditional skill proxy (15,502 tokens, hidden red) and passes with it (14,071
   tokens, hidden green); `scripts/api-eval.mjs`, `docs/qa/l2-holdout-2026-11-30.md`.
+- MCP browser holdout: the conditional `mcp` proxy preserves quality but the
+  browser-only task measured **111,465 → 106,099 (−4.8%)**; without the proxy the
+  hidden test fails. Already-lean 4-tool bare floor: **16,918 → 16,340
+  (−3.4%)**. The >50% claim is surface-dependent, not universal
+  (`docs/qa/l2-mcp-2026-11-30.md`).
 - `docs/qa/context-compaction-2026-11-30.md`: measured assessment of the six
   viral compaction practices.
 

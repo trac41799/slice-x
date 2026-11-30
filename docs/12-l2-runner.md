@@ -72,6 +72,16 @@ tool. On 3 holdout tasks (including one that requires a skill) the result was
 proxy (15,502 tokens, hidden red) and passes with it (14,071 tokens, hidden
 green). Full table: [`qa/l2-holdout-2026-11-30.md`](../qa/l2-holdout-2026-11-30.md).
 
+### MCP and the 50% floor
+
+A conditional `mcp` tool (lazy stdio; `list`/`describe`/`call`) preserves
+quality on a browser-only task, but the token reduction was only
+**111,465 → 106,099 (−4.8%)**: the MCP outputs and 32-step trajectory dominate.
+Without the proxy the hidden test fails. An already-lean 4-tool bare measured
+**16,918 → 16,340 (−3.4%)**. The >50% win is the fixed-surface removal, not the
+reset; it is not universal. Full table:
+[`qa/l2-mcp-2026-11-30.md`](../qa/l2-mcp-2026-11-30.md).
+
 ## Limits
 
 - The lean config drops MCP servers and skills. Tasks that require them are out
