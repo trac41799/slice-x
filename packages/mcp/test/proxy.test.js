@@ -30,9 +30,11 @@ test("config validation rejects a server without a command", () => {
   assert.throws(() => validateConfig({ servers: { bad: { args: [] } } }), /needs a command/);
   const ok = validateConfig({ servers: { good: { command: "node", args: ["x"] } }, maxTokens: 900 });
   assert.equal(ok.maxTokens, 900);
-  assert.equal(ok.toon, true);
+  assert.equal(ok.toon, "tables");
   assert.equal(ok.servers.good.command, "node");
   assert.equal(validateConfig({ toon: false }).toon, false);
+  assert.equal(validateConfig({ toon: "auto" }).toon, "auto");
+  assert.throws(() => validateConfig({ toon: "nope" }), /toon must be/);
 });
 
 test("config loads from <cwd>/.slicex/mcp.json and from an explicit path", () => {
@@ -111,6 +113,37 @@ test("JSON MCP results are TOON-encoded and the JSON artifact is kept", async ()
   const entry = JSON.parse(readFileSync(join(cwd, ".slicex", "metrics.jsonl"), "utf8").trim().split("\n").at(-1));
   assert.equal(entry.format, "toon");
   assert.ok(entry.saved > 0);
+});
+
+test("nested tool schemas are not TOON-encoded by default", async () => {
+  const cwd = dir();
+  const value = {
+    tools: Array.from({ length: 20 }, (_, index) => ({
+      name: `tool_${index}`,
+      description: `Does operation ${index}`,
+      inputSchema: {
+        type: "object",
+        properties: { path: { type: "string" } },
+        required: ["path"],
+      },
+    })),
+  };
+  const proxy = new McpProxy({
+    cwd,
+    maxTokens: 4000,
+    servers: { tools: { command: "node", args: [fixture] } },
+    clientFactory: () =>
+      fakeClient({
+        tools: [{ name: "tools", inputSchema: {} }],
+        result: {
+          content: [{ type: "text", text: JSON.stringify(value) }],
+          structuredContent: value,
+        },
+      }),
+  });
+  const result = await proxy.handle({ server: "tools", action: "call", tool: "tools", args: {} });
+  assert.equal(result.format, "text");
+  assert.doesNotMatch(result.text, /TOON:/);
 });
 
 test("toon:false keeps the text path", async () => {

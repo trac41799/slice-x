@@ -104,7 +104,7 @@ waits for a lean harness.
 
 ```bash
 npm install
-npm test            # 166 unit, contract, BDD, adapter, and eval tests
+npm test            # 170 unit, contract, BDD, adapter, and eval tests
 npm run measure:surface
 node scripts/check.mjs
 ```
@@ -123,8 +123,9 @@ npm run install:harness -- --harness pi --write
 OpenCode, Claude Code, and Pi reduce built-in tool output through their native
 hook/extension surfaces. Codex's `PostToolUse` hook can replace MCP output only,
 and Antigravity exposes no tool-result hook, so those two use the portable MCP
-proxy for MCP results. JSON MCP results are TOON-encoded when that is smaller,
-with the original JSON kept as an artifact. Details and removal steps:
+proxy for MCP results. JSON MCP results are TOON-encoded only when they are a
+uniform flat table and the encoding is smaller; the original JSON is kept as an
+artifact. Details and removal steps:
 [docs/14-distribution.md](docs/14-distribution.md).
 
 Every run writes `.slicex/artifacts/`, `.slicex/ledger.jsonl`, and

@@ -44,7 +44,11 @@ export function validateConfig(value, source = "config") {
   if (!Number.isFinite(maxTokens) || maxTokens < 200) {
     throw new Error(`${source}: maxTokens must be a number >= 200`);
   }
-  const toon = value.toon === undefined ? true : Boolean(value.toon);
+  let toon;
+  if (value.toon === undefined || value.toon === true) toon = "tables";
+  else if (value.toon === false) toon = false;
+  else if (value.toon === "tables" || value.toon === "auto") toon = value.toon;
+  else throw new Error(`${source}: toon must be false, true, "tables", or "auto"`);
   return { maxTokens, toon, servers: normalized };
 }
 
@@ -84,7 +88,7 @@ export function loadConfig({ cwd = process.cwd(), explicit = null, global = null
     const loaded = readOne(path);
     return loaded
       ? { path, paths: [path], exists: true, ...loaded }
-      : { path, paths: [path], exists: false, maxTokens: 4000, toon: true, servers: {} };
+      : { path, paths: [path], exists: false, maxTokens: 4000, toon: "tables", servers: {} };
   }
 
   const projectPath = join(cwd, ".slicex", "mcp.json");
@@ -95,14 +99,14 @@ export function loadConfig({ cwd = process.cwd(), explicit = null, global = null
   if (globalConfig) paths.push(globalPath);
   if (projectConfig) paths.push(projectPath);
   if (!projectConfig && !globalConfig) {
-    return { path: projectPath, paths, exists: false, maxTokens: 4000, toon: true, servers: {} };
+    return { path: projectPath, paths, exists: false, maxTokens: 4000, toon: "tables", servers: {} };
   }
   return {
     path: projectConfig ? projectPath : globalPath,
     paths,
     exists: true,
     maxTokens: projectConfig?.maxTokens ?? globalConfig?.maxTokens ?? 4000,
-    toon: projectConfig?.toon ?? globalConfig?.toon ?? true,
+    toon: projectConfig?.toon ?? globalConfig?.toon ?? "tables",
     servers: { ...(globalConfig?.servers ?? {}), ...(projectConfig?.servers ?? {}) },
   };
 }

@@ -67,17 +67,19 @@ Code hook, the Pi extension, and the MCP proxy:
 The MCP proxy can re-encode a JSON-shaped result as TOON before serving it.
 This is a representation change, not a summary:
 
-- It applies only to `structuredContent` or text that parses as a JSON object
-  or array.
+- The default `"tables"` gate applies only to a uniform flat table: at least 8
+  rows, identical keys, primitive fields. Nested schemas, arrays of primitives,
+  and prose are rejected before the size check.
 - It is used only when the TOON encoding is smaller than the text the model
   would otherwise receive; otherwise the text path is used.
 - The original JSON is always stored as `.json`, so the encoding remains
   retrieval-lossless.
-- `"toon": false` in `.slicex/mcp.json` disables it.
+- `"toon": false` disables it; `"toon": "auto"` removes the shape gate for an
+  explicit experiment but keeps the size guard.
 
 TOON is payload-dependent: it wins on uniform rows, loses on deeply nested
-tool schemas, and does nothing for prose. The size guard is what makes it safe
-(`docs/qa/toon-2026-11-30.md`).
+tool schemas, and does nothing for prose. The shape gate plus the size guard is
+what makes it safe (`docs/qa/toon-2026-11-30.md`).
 
 ## Security model
 

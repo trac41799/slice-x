@@ -50,7 +50,7 @@ export class McpProxy {
     servers = {},
     cwd = process.cwd(),
     maxTokens = 4000,
-    toon = true,
+    toon = "tables",
     artifactDir = artifactDirFor(cwd),
     metricsPath = join(cwd, ".slicex", "metrics.jsonl"),
     sessionID = process.env.SLICE_X_SESSION ?? null,

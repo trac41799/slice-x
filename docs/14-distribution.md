@@ -66,7 +66,7 @@ overwrites an edit.
 ```json
 {
   "maxTokens": 4000,
-  "toon": true,
+  "toon": "tables",
   "servers": {
     "browser": {
       "command": "npx",
@@ -76,10 +76,13 @@ overwrites an edit.
 }
 ```
 
-`toon` applies to MCP calls only. JSON objects/arrays are re-encoded as TOON
-when that is smaller than the text the model would otherwise receive; the
-original JSON is kept as a `.json` artifact. Set `"toon": false` to disable it.
-It does not affect built-in tool output in OpenCode, Claude Code, or Pi.
+`toon` applies to MCP calls only and accepts `false`, `"tables"` (default), or
+`"auto"`. `"tables"` applies only to a uniform flat table: at least 8 rows,
+identical keys, primitive fields. Nested schemas, primitives, and prose are
+rejected even if the estimate is slightly smaller. `"auto"` removes the shape
+gate for experiments; TOON must still be smaller than the text the model would
+otherwise receive. The original JSON is kept as a `.json` artifact. It does not
+affect built-in tool output in OpenCode, Claude Code, or Pi.
 
 Resolution order:
 
