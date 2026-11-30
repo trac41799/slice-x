@@ -33,6 +33,14 @@ if (args.help) {
   process.exit(0);
 }
 
+const nodeMajor = Number(process.versions.node.split(".")[0]);
+if (nodeMajor < 23) {
+  console.error(
+    `real:validate needs Node >=23 for native TypeScript stripping (found ${process.versions.node}).`,
+  );
+  process.exit(2);
+}
+
 mkdirSync(args.out, { recursive: true });
 console.log(`real pilot: ${args.tasks.length} tasks × ${args.repeats} repeats × ${args.arms.length} arms`);
 console.log(`output: ${args.out}`);

@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { pathToFileURL } from "node:url";
 import { prepareRealTask } from "../src/real-fixtures.js";
 import { summarizeReal } from "../src/real-runner.js";
 
@@ -24,7 +23,7 @@ function fakeRepo(root) {
   return dir;
 }
 
-test("a real task is mutated to the buggy behavior", async () => {
+test("a real task is mutated to the buggy behavior", () => {
   const root = mkdtempSync(join(tmpdir(), "slicex-real-"));
   try {
     const prepared = prepareRealTask({
@@ -34,16 +33,8 @@ test("a real task is mutated to the buggy behavior", async () => {
       baseRepo: fakeRepo(root),
     });
     const source = readFileSync(join(prepared.dir, "packages/core/src/occupancy.ts"), "utf8");
-    assert.ok(source.includes("input.providerTokens >= 0"));
-    const module = await import(
-      pathToFileURL(join(prepared.dir, "packages/core/src/occupancy.ts")).href + `?v=${Date.now()}`
-    );
-    const sample = module.selectOccupancy({
-      providerTokens: 0,
-      surfaceTokens: 42000,
-      capacityTokens: 100000,
-    });
-    assert.equal(sample.source, "provider");
+    assert.match(source, /input\.providerTokens >= 0/);
+    assert.doesNotMatch(source, /input\.providerTokens > 0/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

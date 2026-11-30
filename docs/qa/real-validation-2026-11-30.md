@@ -79,6 +79,8 @@ not transfer to this real set.
 ## Limits
 
 - 9–10 pairs, one model, one repository, one seed-free stochastic run.
+- The gate needs Node >=23: hidden tests import the repository's TypeScript
+  sources directly, and older Node cannot strip types.
 - Zero observed degradation is not zero degradation for all tasks.
 - The adapter is L1: no Code Mode, no history replacement, no schema removal.
 - Terminal-Bench 4.0 is not scored: it requires a container sandbox and Docker
