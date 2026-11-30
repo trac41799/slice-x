@@ -80,9 +80,9 @@ quality on a browser-only task. Before the redesign it cut only **4.8%**
 After compact results (names-only list, required-only schema, summary +
 artifact) and an on-demand browser recipe, the task measured
 **82,805 → 10,914 (−86.8%)** with both arms accepted. The already-lean 4-tool
-bare floor is **47.3%** with content compression (capacity 60.0%, retention
-14.5%), still not a reliable 50%. The >50% win is surface- and task-dependent,
-not universal. Full table: [`qa/l2-mcp-2026-11-30.md`](../qa/l2-mcp-2026-11-30.md).
+bare floor is **8.5–47.3%** across four runs (retention 14.5–20.4%), still not a
+reliable 50%. The >50% win is surface- and task-dependent, not universal. Full
+table: [`qa/l2-mcp-2026-11-30.md`](../qa/l2-mcp-2026-11-30.md).
 
 ## Limits
 

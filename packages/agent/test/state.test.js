@@ -38,6 +38,16 @@ test("rendered prompt is self-contained and bounded", () => {
   assert.ok(prompt.length <= 4000);
 });
 
+test("the lean prompt can omit duplicated rules and diff", () => {
+  const state = createState({ task: "fix occupancy", dir: "C:/repo" });
+  recordChunk(state, chunk());
+  const prompt = renderPrompt(state, { rules: false, includeDiff: false });
+  assert.match(prompt, /fix occupancy/);
+  assert.match(prompt, /LAST OBSERVATION/);
+  assert.doesNotMatch(prompt, /RULES:/);
+  assert.doesNotMatch(prompt, /CURRENT DIFF/);
+});
+
 test("two empty chunks stop the loop", () => {
   const state = createState({ task: "x", dir: "C:/repo" });
   assert.equal(shouldStop(state, { maxChunks: 8 }), false);

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
   bareSystem,
+  BASE_TOOLS,
   executeTool,
   FULL_TOOLS,
   LEAN_TOOLS,
@@ -17,11 +18,16 @@ function tempRepo() {
 
 test("lean has four tools; the full surface includes the proxies", () => {
   assert.equal(LEAN_TOOLS.length, 4);
+  assert.equal(BASE_TOOLS.length, 4);
   assert.equal(FULL_TOOLS.length, 14);
   assert.ok(FULL_TOOLS.some((tool) => tool.function.name === "skill"));
   assert.ok(FULL_TOOLS.some((tool) => tool.function.name === "mcp"));
   assert.equal(LEAN_TOOLS.some((tool) => tool.function.name === "skill"), false);
   assert.equal(LEAN_TOOLS.some((tool) => tool.function.name === "mcp"), false);
+  const leanRead = LEAN_TOOLS.find((tool) => tool.function.name === "read");
+  const baseRead = BASE_TOOLS.find((tool) => tool.function.name === "read");
+  assert.ok(leanRead.function.parameters.properties.symbol);
+  assert.equal(baseRead.function.parameters.properties.symbol, undefined);
 });
 
 test("read, write, and edit round-trip", async () => {
@@ -89,6 +95,15 @@ test("a large source read becomes a symbol map plus a window", async () => {
   assert.match(mapped, /SYMBOLS/);
   assert.match(mapped, /targetFunction \[50\]/);
   assert.doesNotMatch(mapped, /return 42/);
+  const symbol = await executeTool({
+    name: "read",
+    args: { filePath: "big.ts", symbol: "targetFunction" },
+    dir,
+    state: { compress: true },
+  });
+  assert.match(symbol, /50: export function targetFunction/);
+  assert.match(symbol, /return 42/);
+  assert.doesNotMatch(symbol, /filler 1/);
   const window = await executeTool({
     name: "read",
     args: { filePath: "big.ts", offset: 48, limit: 4 },

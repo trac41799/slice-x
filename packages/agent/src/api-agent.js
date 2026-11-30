@@ -3,10 +3,12 @@ import { join } from "node:path";
 import { chat } from "./api.js";
 import {
   bareSystem,
+  BASE_TOOLS,
   clip,
   executeTool,
   FULL_TOOLS,
   LEAN_TOOLS,
+  leanBareSystem,
   leanSystem,
   MCP_TOOL,
   SKILL_TOOL,
@@ -57,7 +59,7 @@ async function callWithRetry(args) {
 }
 
 function leanPrompt(state, skills, mcpServers = []) {
-  const base = renderPrompt(state, { maxChars: 10_000 });
+  const base = renderPrompt(state, { maxChars: 10_000, rules: false, includeDiff: false });
   const extras = [];
   if (skills.length) {
     const list = skills
@@ -221,14 +223,14 @@ export async function runLeanBare({
 }) {
   const metrics = emptyMetrics();
   const messages = [
-    { role: "system", content: leanSystem() },
+    { role: "system", content: leanBareSystem() },
     { role: "user", content: task },
   ];
   const state = { todos: [], actions: [] };
   let finalText = "";
 
   for (let step = 0; step < maxSteps; step += 1) {
-    const response = await callWithRetry({ messages, tools: LEAN_TOOLS, model });
+    const response = await callWithRetry({ messages, tools: BASE_TOOLS, model });
     addUsage(metrics, response.usage);
     const message = response.message;
     messages.push(message);

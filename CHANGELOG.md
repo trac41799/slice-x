@@ -37,8 +37,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - MCP browser redesign: compact MCP results + a browser recipe cut the task
   **82,805 → 10,914 (−86.8%)**, both accepted; without the proxy the hidden test
   fails. Content-level compression (symbol/line-window reads, test summaries,
-  artifacts) moved the already-lean floor to **47.3%** total (capacity 60.0%,
-  retention 14.5%), still not a reliable 50%; the universal claim is
+  artifacts) moved the already-lean floor to **8.5–47.3%** across four runs
+  (retention 14.5–20.4%), still not a reliable 50%; the universal claim is
   surface-dependent (`docs/qa/l2-mcp-2026-11-30.md`).
 - `docs/qa/context-compaction-2026-11-30.md`: measured assessment of the six
   viral compaction practices.

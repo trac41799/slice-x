@@ -74,16 +74,26 @@ export function recordChunk(state, chunk) {
   return state;
 }
 
-export function renderPrompt(state, { maxChars = 12000 } = {}) {
+export function renderPrompt(state, { maxChars = 12000, rules = true, includeDiff = true } = {}) {
   const files = state.files.size ? [...state.files].slice(-8).join(", ") : "(none)";
   const actions = state.actions.length
     ? state.actions.map((action, index) => `${index + 1}. ${action}`).join("\n")
     : "(none yet)";
-  const diff = state.diff ? `\nCURRENT DIFF:\n${state.diff}\n` : "";
+  const diff = includeDiff && state.diff ? `\nCURRENT DIFF:\n${state.diff}\n` : "";
   const observation = state.lastObservation
     ? `\nLAST OBSERVATION:\n${state.lastObservation}\n`
     : "";
   const next = state.lastText ? `\nYOUR LAST NOTE:\n${clip(state.lastText, 800)}\n` : "";
+  const rulesBlock = rules
+    ? `
+RULES:
+- Continue from STATE. Do not repeat an action listed above.
+- Prefer read/edit/write for files; use bash for tests and listings.
+- The shell is PowerShell on Windows; use PowerShell syntax.
+- Run the relevant tests after an edit.
+- When the task is complete and the tests pass, reply exactly TASK_DONE.
+- Otherwise reply with one line: NEXT: <the next action>.`
+    : "";
   const prompt = `You are slice-x L2, a coding agent working in ${state.dir}.
 
 TASK:
@@ -93,14 +103,7 @@ STATE (chunk ${state.chunk}):
 Files touched: ${files}
 Actions so far:
 ${actions}
-${diff}${observation}${next}
-RULES:
-- Continue from STATE. Do not repeat an action listed above.
-- Prefer read/edit/write for files; use bash for tests and listings.
-- The shell is PowerShell on Windows; use PowerShell syntax.
-- Run the relevant tests after an edit.
-- When the task is complete and the tests pass, reply exactly TASK_DONE.
-- Otherwise reply with one line: NEXT: <the next action>.`;
+${diff}${observation}${next}${rulesBlock}`;
 
   return clip(prompt, maxChars);
 }

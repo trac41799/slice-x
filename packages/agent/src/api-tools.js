@@ -24,35 +24,49 @@ const fn = (name, description, properties, required = []) => ({
   },
 });
 
-export const LEAN_TOOLS = [
-  fn("bash", "Run a PowerShell command in the repository.", { command: { type: "string" } }, ["command"]),
+const bashTool = fn(
+  "bash",
+  "Run a PowerShell command in the repository.",
+  { command: { type: "string" } },
+  ["command"],
+);
+const writeTool = fn(
+  "write",
+  "Write a complete file.",
+  { filePath: { type: "string" }, content: { type: "string" } },
+  ["filePath", "content"],
+);
+const editTool = fn(
+  "edit",
+  "Replace one exact string in a file.",
+  {
+    filePath: { type: "string" },
+    oldString: { type: "string" },
+    newString: { type: "string" },
+  },
+  ["filePath", "oldString", "newString"],
+);
+const readTool = (withSymbol) =>
   fn(
     "read",
-    "Read a file with line numbers.",
+    withSymbol
+      ? "Read a file, a line window, or one named symbol."
+      : "Read a file with line numbers.",
     {
       filePath: { type: "string" },
       offset: { type: "number", description: "1-based first line" },
       limit: { type: "number", description: "maximum lines" },
+      ...(withSymbol
+        ? { symbol: { type: "string", description: "function/type/const name to return" } }
+        : {}),
     },
     ["filePath"],
-  ),
-  fn(
-    "write",
-    "Write a complete file.",
-    { filePath: { type: "string" }, content: { type: "string" } },
-    ["filePath", "content"],
-  ),
-  fn(
-    "edit",
-    "Replace one exact string in a file.",
-    {
-      filePath: { type: "string" },
-      oldString: { type: "string" },
-      newString: { type: "string" },
-    },
-    ["filePath", "oldString", "newString"],
-  ),
-];
+  );
+
+/** The conventional already-lean baseline: four tools, no symbol read. */
+export const BASE_TOOLS = [bashTool, readTool(false), writeTool, editTool];
+/** The L2 lean surface: the symbol read is the content-level pointer. */
+export const LEAN_TOOLS = [bashTool, readTool(true), writeTool, editTool];
 
 export const SKILL_TOOL = fn(
   "skill",
@@ -118,6 +132,10 @@ Use the available tools. Do not install packages or run build scripts. The repos
 }
 
 export function leanSystem() {
+  return "You are slice-x L2, a coding agent. Work in small chunks. Use the tools. If the task names a skill, call the skill tool before editing. If the task names a function or type, pass it as the read symbol argument instead of reading the whole file. If the task requires a browser or another MCP capability, use the mcp tool. Do not install packages or run build scripts; run only `node --test packages/core/test`. Reply DONE when the task is complete and tests pass.";
+}
+
+export function leanBareSystem() {
   return "You are slice-x L2, a coding agent. Work in small chunks. Use the tools. If the task names a skill, call the skill tool before editing. If the task requires a browser or another MCP capability, use the mcp tool. Do not install packages or run build scripts; run only `node --test packages/core/test`. Reply DONE when the task is complete and tests pass.";
 }
 
@@ -126,13 +144,36 @@ function abs(dir, filePath) {
   return isAbsolute(value) ? value : join(dir, value);
 }
 
-function readFile(dir, filePath, offset, limit, compress = false) {
+function readFile(dir, filePath, offset, limit, compress = false, symbol = "") {
   const path = abs(dir, filePath);
   if (!existsSync(path)) return `File not found: ${filePath}`;
   try {
     if (statSync(path).isDirectory()) return `Path is a directory: ${filePath}. Use the list tool.`;
     const lines = readFileSync(path, "utf8").split(/\r?\n/);
     const hasWindow = offset !== undefined || limit !== undefined;
+    if (symbol && !hasWindow) {
+      const escaped = String(symbol).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const pattern = new RegExp(
+        `^(?:export\\s+)?(?:async\\s+)?(?:function|class|interface|type|const)\\s+${escaped}\\b`,
+      );
+      const start = lines.findIndex((line) => pattern.test(line));
+      if (start >= 0) {
+        let end = lines.length;
+        for (let index = start + 1; index < lines.length; index += 1) {
+          if (/^(?:export\s+)?(?:async\s+)?(?:function|class|interface|type|const)\s+/.test(lines[index])) {
+            end = index;
+            break;
+          }
+        }
+        return clip(
+          lines
+            .slice(start, end)
+            .map((line, index) => `${start + index + 1}: ${line}`)
+            .join("\n"),
+          4000,
+        );
+      }
+    }
     if (compress && !hasWindow && lines.length > 40) {
       const symbols = [];
       lines.forEach((line, index) => {
@@ -300,7 +341,14 @@ export async function executeTool({ name, args = {}, dir, state = {} }) {
     case "read":
       return compress(
         "read",
-        readFile(dir, String(args.filePath ?? ""), args.offset, args.limit, state.compress),
+        readFile(
+          dir,
+          String(args.filePath ?? ""),
+          args.offset,
+          args.limit,
+          state.compress,
+          String(args.symbol ?? ""),
+        ),
       );
     case "write":
       return writeFile(dir, String(args.filePath ?? ""), String(args.content ?? ""));
