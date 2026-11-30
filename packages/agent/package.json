@@ -1,0 +1,14 @@
+{
+  "name": "@slice-x/agent",
+  "version": "0.3.0",
+  "type": "module",
+  "description": "Lean L2 runner: bounded chunks, state on disk, flat context.",
+  "license": "MIT",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "bin": {
+    "slicex": "./src/cli.js"
+  }
+}

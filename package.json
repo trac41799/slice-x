@@ -16,7 +16,9 @@
     "check": "node scripts/check.mjs && node scripts/measure-surface.mjs && node scripts/test.mjs",
     "measure:surface": "node scripts/measure-surface.mjs",
     "pilot": "node packages/eval/src/cli.js",
-    "real:validate": "node packages/eval/src/real-cli.js"
+    "real:validate": "node packages/eval/src/real-cli.js",
+    "l2": "node packages/agent/src/cli.js",
+    "l2:validate": "node packages/eval/src/l2-cli.js"
   },
   "devDependencies": {
     "ajv": "^8.20.0"

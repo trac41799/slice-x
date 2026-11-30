@@ -16,6 +16,7 @@ Read in order. Each doc is normative unless marked otherwise.
 | [09-glossary](09-glossary.md) | What do the terms mean? |
 | [10-plugin](10-plugin.md) | One plugin, two packages: runtime topology and hooks |
 | [11-conformance](11-conformance.md) | What capability level does an adapter actually implement? |
+| [12-l2-runner](12-l2-runner.md) | How does the lean L2 runner bound surface and history? |
 | [spec/runtime.spec](spec/runtime.spec.md) | What behavior is agreed for v0.2? |
 | [spec/x-plane.spec](spec/x-plane.spec.md) | Tool surface, Code Mode, router, and total-token budgets |
 | [plan/runtime-plan](plan/runtime-plan.md) | Which tickets implement it, and how is each verified? |
@@ -24,6 +25,7 @@ Read in order. Each doc is normative unless marked otherwise.
 | [qa/pilot-2026-11-30](qa/pilot-2026-11-30.md) | What did the paired pilot measure? |
 | [qa/real-validation-2026-11-30](qa/real-validation-2026-11-30.md) | Does the adapter degrade real-repo tasks? |
 | [qa/rca-real-token-2026-11-30](qa/rca-real-token-2026-11-30.md) | Why did the real run show +4.4%, and what do we change? |
+| [qa/context-compaction-2026-11-30](qa/context-compaction-2026-11-30.md) | Are the six compaction practices real or viral? |
 | [qa/spec-review-2026-11-30](qa/spec-review-2026-11-30.md) | What did the critic find, and how was it resolved? |
 | [qa/terminal-bench](qa/terminal-bench.md) | What happened when Terminal-Bench 4.0 was attempted? |
 

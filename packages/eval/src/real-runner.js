@@ -58,6 +58,7 @@ export function runRealOne({
   arm,
   repeat,
   root,
+  pure = false,
   model = process.env.SLICE_X_MODEL ?? "opencode-go/deepseek-v4.1-flash",
   timeoutMs = 900_000,
 }) {
@@ -69,7 +70,9 @@ export function runRealOne({
   const args = ["run", "--dir", prepared.dir, "--model", model, "--format", "json", "--auto"];
   // Both arms run the user's real harness. `--pure` would also disable global
   // plugins (for example sqz), so it cannot serve as the bare arm; only the
-  // project slice-x plugin differs between the arms.
+  // project slice-x plugin differs between the arms. It is available as an
+  // explicit sensitivity baseline (`bare-pure`).
+  if (pure) args.push("--pure");
   args.push(
     `${task.prompt} Do not use pnpm or install dependencies. The public suite is run with node --test packages/core/test.`,
   );

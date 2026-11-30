@@ -127,7 +127,8 @@ export function prepareRealTask({
   if (!task) throw new Error(`unknown real task: ${taskId}`);
   // Unique per run: a repeat never inherits source, stray files, or a ledger,
   // and Windows never has to delete a directory a child process still holds.
-  const dir = join(root, arm, taskId, `r${repeat}-${Date.now().toString(36)}`);
+  const nonce = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  const dir = join(root, arm, taskId, `r${repeat}-${nonce}`);
   mkdirSync(dir, { recursive: true });
   cpSync(baseRepo, dir, { recursive: true, filter: copyFilter });
 
@@ -150,7 +151,12 @@ export function prepareRealTask({
   const hiddenDir = join(root, "hidden");
   mkdirSync(hiddenDir, { recursive: true });
   const importUrl = pathToFileURL(join(dir, "packages", "core", "src", "index.ts")).href;
-  const hiddenPath = join(hiddenDir, `${taskId}.test.ts`);
+  // Unique per run: a later preparation for the same task must never overwrite
+  // the hidden test that belongs to an earlier run directory.
+  const hiddenPath = join(
+    hiddenDir,
+    `${taskId}-${arm}-r${repeat}-${nonce}.test.ts`,
+  );
   writeFileSync(hiddenPath, task.hidden(importUrl));
   return { task, dir, hiddenPath };
 }

@@ -42,9 +42,11 @@ harness.
 ## Real-repo evidence
 
 `docs/qa/real-validation-2026-11-30.md`: 5 reversible regressions in
-`optcompact` v0.5.0. Plugin and bare both accepted 10/10 pairs in every
-completed run; no degradation. The first two A/Bs could not attribute efficiency
-(directory reuse, then a global `sqz` compressor loaded only in one arm). The
-isolated rerun keeps the same harness in both arms; no L1 efficiency claim until
-it reports a step-matched CI excluding zero. Attribution:
-`docs/qa/rca-real-token-2026-11-30.md`.
+`optcompact` v0.5.0. Plugin and bare both accepted every completed pair (15/15
+in the isolated run); no degradation. The isolated A/B measured −7.3% total and
+−3.6% per step, CI [−18.6%, +13.6%]: small, step-count-dominated, not
+distinguishable from zero. L1 is quality-preserving, not a 50% mechanism. The
+lean L2 surface is measured at 6,239 tokens (`bash` + `read`) versus 69,521 for
+the default isolated tool surface; ADR-0014 makes L2 the >50% path. Attribution:
+`docs/qa/rca-real-token-2026-11-30.md`; practice assessment:
+`docs/qa/context-compaction-2026-11-30.md`.

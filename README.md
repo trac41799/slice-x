@@ -70,13 +70,15 @@ Start here:
 adapter is **L1**: it reduces tool results at the source and injects the
 preservation contract into native compaction. It does **not** implement Code
 Mode; OpenCode's plugin API cannot hide built-in tool schemas. The paired pilot
-measured 4/4 acceptance in both arms, **6.3% fewer total context tokens**, and
-52.0% fewer working-set tokens (diagnostic). The real-repo gate (5 regressions
-in `optcompact`, 10 pairs) kept acceptance in every completed run. The first two
-A/Bs could not attribute efficiency: one reused directories across repeats, the
-other loaded the global `sqz` compressor only in the plugin arm. Both runners
-now keep the same harness, and the isolated rerun (`isolated-2026-11-30`) decides
-the efficiency question. L1 is quality-preserving until then.
+measured 4/4 acceptance in both arms, 6.3% fewer total context tokens (confounded
+by the global `sqz` plugin; re-run pending), and 52.0% fewer working-set tokens
+(diagnostic). The real-repo gate (5 regressions in `optcompact`) kept acceptance
+in every completed run; the isolated 15-pair run measured **15/15 quality,
+−7.3% total, −3.6% per step, CI spanning zero**. L1 is quality-preserving, not a
+50% mechanism. The >50% target is pursued by the **L2 lean runner** in
+`packages/agent`: an isolated config with a small tool surface, bounded chunks,
+and state on disk. Its result is reported separately against the same bare
+harness and hidden tests.
 [docs/11-conformance.md](docs/11-conformance.md) states the level.
 
 The X-plane primitives for a future L2 harness are in place:

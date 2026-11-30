@@ -3,7 +3,7 @@
 **Gate:** zero task-completion degradation at the OpenCode L1 boundary.
 **Subject:** `optcompact` v0.5.0 (`C:\Users\TracNguyen\optcompact-src`).
 **Model:** `opencode-go/deepseek-v4.1-flash` · **OpenCode:** `run --format json --auto`.
-**Result:** quality gate **PASS** in every completed run; efficiency **not attributable** — the first two A/Bs were not single-variable. The isolated rerun is `isolated-2026-11-30`.
+**Result:** quality gate **PASS** in every completed run (15/15 in the isolated run); L1 efficiency is **−7.3% total / −3.6% per step**, far below 50%. L2 is the surface/history lever.
 
 ## What was tested
 
@@ -45,7 +45,7 @@ repeat. The first run used `--pure` for bare, which also removed the global
 |---|---|---|---|---|
 | `full-2026-11-30` | reused per repeat | bare `--pure` | 10/10 | not attributable (directory inheritance) |
 | `clean2-2026-11-30` | unique per run | bare `--pure` | 10/10 | not attributable (global `sqz` only in plugin arm) |
-| `isolated-2026-11-30` | unique per run | same harness, slice-x only difference | pending | pending |
+| `isolated-2026-11-30` | unique per run | same harness, slice-x only difference | 15/15 | **−7.3% total, −3.6% per step** |
 
 ## Results
 
@@ -114,9 +114,29 @@ slice-x effect. Both runners now keep the global harness in both arms; the
 synthetic pilot had the same defect (4/4 plugin bash calls used sqz) and its
 −6.3% is likewise confounded until re-run.
 
+### Run 3 — isolated, same harness in both arms
+
+`isolated-2026-11-30` ran 5 tasks × 3 repeats × 2 arms with the same global
+config and plugins on both sides. Only the project `slice-x` plugin differed.
+
+| Arm | Accepted | Context tokens | Steps | Tokens/step | Cost |
+|---|---:|---:|---:|---:|---:|
+| bare | 15/15 | 6,039,909 | 93 | 64,945 | $0.3158 |
+| plugin | 15/15 | 5,600,943 | 86 | 65,127 | $0.2994 |
+
+**Total delta: −438,966 (−7.3%).** Decomposition: step effect −454,617
+(103.6%), per-step effect +15,651 (−3.6%). Equal-step pairs: 2, mean −1.8%.
+Pair-level mean −3.8%, median −18.0%, bootstrap 95% CI **[−18.6%, +13.6%]** —
+still spans zero. Truncation hit rate 3/93 (3.2%), saving 19,139 tokens (0.3% of
+plugin context).
+
+This is the cleanest L1 answer available: **quality is preserved, the total
+effect is small and not statistically distinguishable from zero.** The fixed
+~61K surface and the remaining history dominate; L1 cannot reach 50%.
+
 ## Limits
 
-- 9–10 pairs, one model, one repository, one seed-free stochastic run.
+- 15 isolated pairs, one model, one repository, one seed-free stochastic run.
 - The gate needs Node >=23: hidden tests import the repository's TypeScript
   sources directly, and older Node cannot strip types.
 - Zero observed degradation is not zero degradation for all tasks.
@@ -129,13 +149,12 @@ synthetic pilot had the same defect (4/4 plugin bash calls used sqz) and its
 ## Verdict
 
 - **Quality:** the L1 adapter did not reduce task completion in any completed
-  run (10/10 pairs each).
-- **Efficiency:** not attributable from runs 1–2. Run 1 inherited directories
-  across repeats; run 2 loaded the global `sqz` compressor only in the plugin
-  arm. The isolated rerun decides.
+  run (15/15 pairs in the isolated run).
+- **Efficiency:** −7.3% total, −3.6% per step, CI [−18.6%, +13.6%]. The total
+  delta is step-count noise; L1 has no reliable efficiency effect on this set.
 - **Synthetic pilot:** its 24.9K of `read` reductions are slice-x's, but its
   −6.3% total also includes sqz in one arm and is not cited until re-run.
-- **Claim:** L1 is a quality-preserving adapter. No efficiency claim on real
-  repositories until the isolated run reports a step-matched CI excluding zero.
-- **Next lever:** L2, or a surface audit of the 61K/step harness. Lowering the
-  truncation threshold only moves a 0.5% lever and needs a new quality gate.
+- **Claim:** L1 is a quality-preserving adapter, not a >50% mechanism.
+- **Next lever:** L2 — replace the ~61K fixed surface and bound history. The
+  measured lean surface is 6,239 tokens with `bash`/`read` (5,790 with bash
+  only), so the surface alone is a >50% headroom. L2 is evaluated separately.

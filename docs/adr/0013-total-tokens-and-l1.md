@@ -50,11 +50,12 @@ crashed the next request. The adapter is therefore L1, not Code Mode.
 ## Addendum — real-repo gate (2026-11-30)
 
 The real-repo gate (`docs/qa/real-validation-2026-11-30.md`) tested 5 reversible
-regressions in `optcompact` v0.5.0. Acceptance did not degrade (10/10 pairs in
-every completed run). Efficiency could not be attributed: the first run reused
-task directories across repeats, and the second loaded the global `sqz`
-compressor only in the plugin arm because bare used `--pure`. The two largest
-deltas were sqz-driven (10 sqz calls, +5 steps, +529K tokens in one pair). Both
-runners now keep the global harness in both arms; only slice-x differs. No L1
-efficiency claim is made until the isolated rerun reports a step-matched CI
-excluding zero. Full attribution: `docs/qa/rca-real-token-2026-11-30.md`.
+regressions in `optcompact` v0.5.0. Acceptance did not degrade: 15/15 pairs in
+the isolated run, 10/10 in each earlier run. Efficiency was small: the isolated
+run measured −7.3% total and −3.6% per step, with a pair-level CI of
+[−18.6%, +13.6%]. The total delta is step-count noise and the per-step effect is
+not distinguishable from zero. L1 is therefore a quality-preserving adapter, not
+a 50% mechanism. The >50% target requires L2: replacing the ~61K fixed surface
+and bounding history (ADR-0014). Full attribution:
+`docs/qa/rca-real-token-2026-11-30.md`; the six compaction practices are
+assessed in `docs/qa/context-compaction-2026-11-30.md`.

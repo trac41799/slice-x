@@ -40,8 +40,7 @@ test("a real task is mutated to the buggy behavior", () => {
   }
 });
 
-test("a repeat starts from a clean copy, not the previous run", () => {
-  const root = mkdtempSync(join(tmpdir(), "slicex-real-"));
+test("a repeat starts from a clean copy, not the previous run", () => {  const root = mkdtempSync(join(tmpdir(), "slicex-real-"));
   try {
     const repo = fakeRepo(root);
     const first = prepareRealTask({
@@ -65,6 +64,36 @@ test("a repeat starts from a clean copy, not the previous run", () => {
     assert.equal(existsSync(join(second.dir, ".slicex", "metrics.jsonl")), false);
     const source = readFileSync(join(second.dir, "packages/core/src/occupancy.ts"), "utf8");
     assert.match(source, /input\.providerTokens >= 0/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("hidden test paths are unique per run", () => {
+  const root = mkdtempSync(join(tmpdir(), "slicex-real-"));
+  try {
+    const repo = fakeRepo(root);
+    const first = prepareRealTask({
+      root,
+      taskId: "occupancy-zero",
+      arm: "l2",
+      repeat: 1,
+      baseRepo: repo,
+    });
+    const second = prepareRealTask({
+      root,
+      taskId: "occupancy-zero",
+      arm: "l2",
+      repeat: 1,
+      baseRepo: repo,
+    });
+    assert.notEqual(first.dir, second.dir);
+    assert.notEqual(first.hiddenPath, second.hiddenPath);
+    const firstName = first.dir.split(/[\\/]/).pop();
+    const secondName = second.dir.split(/[\\/]/).pop();
+    const firstText = readFileSync(first.hiddenPath, "utf8");
+    assert.match(firstText, new RegExp(firstName));
+    assert.doesNotMatch(firstText, new RegExp(secondName));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

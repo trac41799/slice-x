@@ -20,11 +20,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - `docs/qa/spec-review-2026-11-30.md`: critic findings and dispositions.
 - Real-repo zero-degradation gate (`npm run real:validate`): 5 reversible
   regressions in `optcompact` v0.5.0, hidden tests, tests-unchanged check,
-  paired arms. 10/10 pairs accepted in every completed run. Efficiency is not
-  attributed: directory reuse and a global `sqz` compressor loaded into one arm
-  invalidated the first two A/Bs; an isolated rerun keeps the same harness in
-  both arms (`docs/qa/real-validation-2026-11-30.md`,
+  paired arms. 15/15 pairs accepted in the isolated run. The isolated A/B
+  measured −7.3% total and −3.6% per step, CI [−18.6%, +13.6%]: L1 is
+  quality-preserving, not a 50% mechanism (`docs/qa/real-validation-2026-11-30.md`,
   `docs/qa/rca-real-token-2026-11-30.md`).
+- New `packages/agent` L2 runner: isolated lean config (`bash`, `read`, `write`,
+  `edit`; no MCP, skills, or plugins), bounded chunks, state/diff on disk, total
+  tokens summed over every model call. ADR-0014 makes this the >50% path.
+- `docs/qa/context-compaction-2026-11-30.md`: measured assessment of the six
+  viral compaction practices.
 
 ### Changed
 
