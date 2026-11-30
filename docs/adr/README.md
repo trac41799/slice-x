@@ -13,5 +13,6 @@ One decision per record. Accepted ADRs are immutable; supersede with a new numbe
 | [0007](0007-two-tier-noninferiority.md) | Smoke/release tiers; baseline = best unmanaged policy | Accepted |
 | [0008](0008-graduated-compaction.md) | Soft/hard/emergency thresholds; manage at the knee, compact above it | Accepted |
 | [0009](0009-optcompact-scheduler.md) | OptCompact as reference scheduler behind a non-destructive sink | Proposed |
+| [0010](0010-one-plugin-composed.md) | One plugin, two packages; compose, do not merge | Accepted |
 
 Format: [MADR](https://adr.github.io/madr/) adapted.

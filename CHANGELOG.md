@@ -3,6 +3,16 @@
 All notable changes to this design are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
 
+## [0.1.4] - 2026-11-30
+
+### Added
+
+- ADR-0010: one installable plugin, two packages. Compose `@slice-x/core` +
+  `@optcompact/core` through a scheduler adapter; do not merge codebases.
+- `docs/10-plugin.md`: runtime topology, hook contract, single policy file,
+  degradation matrix, migration path.
+- Package topology: `@slice-x/runtime`, `@slice-x/core`, `@slice-x/scheduler`.
+
 ## [0.1.3] - 2026-11-30
 
 ### Added

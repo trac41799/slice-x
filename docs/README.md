@@ -14,6 +14,7 @@ Read in order. Each doc is normative unless marked otherwise.
 | [07-adoption](07-adoption.md) | In what order do we build it? |
 | [08-failure-modes](08-failure-modes.md) | How does this break? |
 | [09-glossary](09-glossary.md) | What do the terms mean? |
+| [10-plugin](10-plugin.md) | One plugin, two packages: runtime topology and hooks |
 | [integrations/optcompact](integrations/optcompact.md) | How does the compaction scheduler plug in? |
 
 Decisions: [adr/](adr/).
