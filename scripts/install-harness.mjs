@@ -17,6 +17,8 @@ export const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 export const serverEntry = join(repoRoot, "packages", "mcp", "src", "server.js");
 export const statsScript = join(repoRoot, "scripts", "session-stats.mjs");
 export const pluginEntry = join(repoRoot, "packages", "opencode", "src", "plugin.js");
+export const claudeHookEntry = join(repoRoot, "packages", "claude", "hook.mjs");
+export const piExtensionEntry = join(repoRoot, "packages", "pi", "src", "extension.js");
 
 const home = homedir();
 
@@ -46,6 +48,41 @@ export function opencodeMcp() {
 
 export function antigravityEntry() {
   return { command: "node", args: [serverEntry] };
+}
+
+export function claudeHookCommand() {
+  return `node "${claudeHookEntry}"`;
+}
+
+export function claudeSettingsPath() {
+  return join(home, ".claude", "settings.json");
+}
+
+/** Add the PostToolUse hook once; leave every existing hook untouched. */
+export function mergeClaudeHook(settings, command = claudeHookCommand()) {
+  const data = settings && typeof settings === "object" ? structuredClone(settings) : {};
+  data.hooks ??= {};
+  const list = Array.isArray(data.hooks.PostToolUse) ? data.hooks.PostToolUse : [];
+  const exists = list.some((entry) =>
+    (entry?.hooks ?? []).some(
+      (hook) =>
+        typeof hook?.command === "string" &&
+        hook.command.replace(/\\/g, "/").includes("packages/claude/hook.mjs"),
+    ),
+  );
+  if (!exists) {
+    list.push({ matcher: "*", hooks: [{ type: "command", command, timeout: 30 }] });
+  }
+  data.hooks.PostToolUse = list;
+  return data;
+}
+
+export function piExtensionPath() {
+  return join(home, ".pi", "agent", "extensions", "slicex.ts");
+}
+
+export function piExtensionShim() {
+  return `export { default } from "${pathToFileURL(piExtensionEntry).href}";\n`;
 }
 
 export function mergeAntigravity(existing, { force = false } = {}) {
@@ -88,6 +125,15 @@ export function render(harness) {
       `config: ${antigravityConfigPath()}`,
       JSON.stringify({ mcpServers: { slicex: antigravityEntry() } }, null, 2),
     ].join("\n");
+  }
+  if (harness === "claude") {
+    return [
+      `command: ${commandLine(harness)}`,
+      `hook: ${claudeSettingsPath()} -> ${claudeHookCommand()}`,
+    ].join("\n");
+  }
+  if (harness === "pi") {
+    return [`command: ${commandLine(harness)}`, `extension: ${piExtensionPath()}`].join("\n");
   }
   return `command: ${commandLine(harness)}`;
 }
@@ -198,9 +244,14 @@ export function writeGlobalStarter(harness) {
   return { path, servers: Object.keys(servers).length };
 }
 
-function run(command) {
-  const result = spawnSync(command, { stdio: "inherit", shell: true, timeout: 120_000 });
-  if (result.status !== 0) throw new Error(`command failed: ${command}`);
+function run(command, { tolerate = [] } = {}) {
+  const result = spawnSync(command, { encoding: "utf8", shell: true, timeout: 120_000 });
+  if (result.stdout) process.stdout.write(result.stdout);
+  if (result.stderr) process.stderr.write(result.stderr);
+  const output = `${result.stdout ?? ""}${result.stderr ?? ""}`;
+  if (result.status !== 0 && !tolerate.some((text) => output.includes(text))) {
+    throw new Error(`command failed: ${command}`);
+  }
 }
 
 function backup(path) {
@@ -232,7 +283,29 @@ export function apply(harness, { project = process.cwd(), force = false } = {}) 
     const global = writeGlobalStarter(harness);
     return { written: [path], backup: saved, starter, global };
   }
-  run(commandLine(harness));
+  if (harness === "claude") {
+    run(commandLine(harness), { tolerate: ["already exists"] });
+    const settingsPath = claudeSettingsPath();
+    const existing = readJsonLoose(settingsPath) ?? {};
+    const next = mergeClaudeHook(existing, claudeHookCommand());
+    mkdirSync(dirname(settingsPath), { recursive: true });
+    const saved = existsSync(settingsPath) ? backup(settingsPath) : null;
+    writeFileSync(settingsPath, `${JSON.stringify(next, null, 2)}\n`);
+    const starter = writeStarter(harness, project);
+    const global = writeGlobalStarter(harness);
+    return { written: [settingsPath], backup: saved, starter, global };
+  }
+  if (harness === "pi") {
+    run(commandLine(harness));
+    const extension = piExtensionPath();
+    mkdirSync(dirname(extension), { recursive: true });
+    const saved = existsSync(extension) ? backup(extension) : null;
+    writeFileSync(extension, piExtensionShim());
+    const starter = writeStarter(harness, project);
+    const global = writeGlobalStarter(harness);
+    return { written: [extension], backup: saved, starter, global };
+  }
+  run(commandLine(harness), { tolerate: ["already exists", "already configured"] });
   const starter = writeStarter(harness, project);
   const global = writeGlobalStarter(harness);
   return { written: [`${harness} mcp config`], starter, global };

@@ -1,0 +1,14 @@
+{
+  "name": "@slice-x/pi",
+  "version": "0.3.0",
+  "type": "module",
+  "description": "Pi extension: reduce tool results through the execution boundary.",
+  "license": "MIT",
+  "main": "./src/extension.js",
+  "exports": {
+    ".": "./src/extension.js"
+  },
+  "dependencies": {
+    "@slice-x/core": "0.3.0"
+  }
+}

@@ -10,14 +10,19 @@ OpenCode gets both.
 | Harness | Mechanism | Compressed | Not compressed |
 |---|---|---|---|
 | OpenCode | plugin `tool.execute.after` + optional MCP proxy | built-in tool output, MCP results | model text, prompts |
-| Codex | MCP proxy | MCP tool results | Codex shell/read/edit output |
-| Claude Code | MCP proxy | MCP tool results | Claude built-in tool output |
-| Antigravity | MCP proxy | MCP tool results | Antigravity built-in tools |
-| Pi | MCP proxy | MCP tool results | Pi built-in tools |
+| Claude Code | `PostToolUse` hook (`updatedToolOutput`) + MCP proxy | built-in tool output, MCP results | model text, prompts |
+| Pi | `tool_result` extension + MCP proxy | built-in tool output, MCP results | model text, prompts |
+| Codex | `PostToolUse` hook (`updatedMCPToolOutput`) + MCP proxy | MCP results | Codex shell/read/edit output |
+| Antigravity | MCP proxy | MCP results | Antigravity built-in tools |
 
-The four MCP-only harnesses do not expose a portable hook that can rewrite a
-built-in tool result. Claiming otherwise would be false. The proxy reduces the
-MCP surface, which is the surface that grows without bound in long sessions.
+The limit is per harness, not a blanket rule. Claude Code's `PostToolUse`
+schema has `updatedToolOutput` for every tool, and Pi's `tool_result` event can
+replace `content` for every tool, so both reduce built-in output. Codex's
+`PostToolUseHookSpecificOutputWire` exposes only `additionalContext` and
+`updatedMCPToolOutput`, with no `updatedToolOutput`; Antigravity's `app.asar`
+contains no `PostToolUse`/`updatedToolOutput`/`tool_result` hook. For those two,
+the MCP proxy is the only output surface that can be reduced. The binary/type
+evidence is recorded in [qa/distribution-2026-11-30](qa/distribution-2026-11-30.md).
 
 ## Install
 
@@ -46,9 +51,9 @@ npm run install:harness -- --harness opencode --write
 |---|---|
 | OpenCode | writes `~/.config/opencode/plugins/slice-x.ts` and `~/.config/opencode/command/slicex-stats.md` |
 | Codex | runs `codex mcp add slicex -- node <repo>/packages/mcp/src/server.js` |
-| Claude Code | runs `claude mcp add --scope user slicex -- node <repo>/packages/mcp/src/server.js` |
+| Claude Code | runs `claude mcp add --scope user slicex -- node <repo>/packages/mcp/src/server.js` and adds one `PostToolUse` hook to `~/.claude/settings.json` |
 | Antigravity | merges `slicex` into `~/.gemini/config/mcp_config.json`, keeping existing servers |
-| Pi | runs `pi mcp add slicex -- node <repo>/packages/mcp/src/server.js` |
+| Pi | runs `pi mcp add slicex -- node <repo>/packages/mcp/src/server.js` and writes the `slicex.ts` extension shim |
 
 The installer also creates `.slicex/mcp.json` in the project if it is missing,
 and merges the servers already registered in that harness into
@@ -112,6 +117,11 @@ pi mcp list --json
 
 Antigravity: the `slicex` entry appears under `mcpServers` in
 `~/.gemini/config/mcp_config.json`.
+
+Claude Code and Pi: read a file larger than 4K tokens, then check
+`.slicex/metrics.jsonl` in the project. A `claude:Read` or `pi:read` entry with
+`"reduced": true` means the hook/extension ran. Restart Claude Code or Pi after
+installing, or reload the session, so the new hook/extension is loaded.
 
 OpenCode: start a new session after the install, then run `/slicex-stats`.
 

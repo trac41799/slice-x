@@ -10,10 +10,15 @@ import { fileURLToPath } from "node:url";
 import {
   HARNESSES,
   antigravityEntry,
+  claudeHookCommand,
+  claudeSettingsPath,
   commandLine,
   mergeAntigravity,
+  mergeClaudeHook,
   opencodeCommand,
   opencodePlugin,
+  piExtensionPath,
+  piExtensionShim,
   render,
   serverEntry,
 } from "./install-harness.mjs";
@@ -57,6 +62,31 @@ check("Antigravity merge keeps existing servers and adds slicex", () => {
   assert.deepEqual(after.mcpServers.existing, before.mcpServers.existing);
   assert.deepEqual(after.mcpServers.slicex, antigravityEntry());
   assert.deepEqual(before, { mcpServers: { existing: { command: "node", args: ["x.js"] } } });
+});
+
+check("Claude Code merge adds one PostToolUse hook and keeps existing hooks", () => {
+  const before = {
+    permissions: { allow: [] },
+    hooks: {
+      PostToolUse: [
+        { matcher: "Agent", hooks: [{ type: "command", command: "python guard.py post" }] },
+      ],
+    },
+  };
+  const after = mergeClaudeHook(before);
+  assert.deepEqual(after.permissions, before.permissions);
+  assert.equal(after.hooks.PostToolUse[0].hooks[0].command, "python guard.py post");
+  const slicexHooks = after.hooks.PostToolUse.flatMap((entry) => entry.hooks).filter((hook) =>
+    hook.command.replace(/\\/g, "/").includes("packages/claude/hook.mjs"),
+  );
+  assert.equal(slicexHooks.length, 1);
+  assert.match(claudeHookCommand(), /packages[\\/]claude[\\/]hook\.mjs/);
+  assert.match(claudeSettingsPath(), /settings\.json$/);
+});
+
+check("Pi extension shim points at the workspace extension", () => {
+  assert.match(piExtensionShim(), /^export \{ default \} from "file:/);
+  assert.match(piExtensionPath(), /extensions[\\/]slicex\.ts$/);
 });
 
 check("the distribution files contain no hardcoded user profile path", () => {

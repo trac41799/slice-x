@@ -104,7 +104,7 @@ waits for a lean harness.
 
 ```bash
 npm install
-npm test            # 150 unit, contract, BDD, adapter, and eval tests
+npm test            # 158 unit, contract, BDD, adapter, and eval tests
 npm run measure:surface
 node scripts/check.mjs
 ```
@@ -120,9 +120,10 @@ npm run install:harness -- --harness antigravity --write
 npm run install:harness -- --harness pi --write
 ```
 
-OpenCode gets the native plugin, which reduces built-in tool output. The other
-four harnesses get the portable MCP proxy, which reduces MCP tool results; it
-does not intercept their built-in shell/read output. Details and removal steps:
+OpenCode, Claude Code, and Pi reduce built-in tool output through their native
+hook/extension surfaces. Codex's `PostToolUse` hook can replace MCP output only,
+and Antigravity exposes no tool-result hook, so those two use the portable MCP
+proxy for MCP results. Details and removal steps:
 [docs/14-distribution.md](docs/14-distribution.md).
 
 Every run writes `.slicex/artifacts/`, `.slicex/ledger.jsonl`, and

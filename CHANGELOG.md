@@ -20,9 +20,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - `/slicex-stats` and `npm run stats` (`scripts/session-stats.mjs`): per-session
   tool-output savings and the saved share of session context, reported
   separately.
+- `@slice-x/claude`: `PostToolUse` hook returning `updatedToolOutput` with the
+  tool-response shape preserved; `@slice-x/pi`: `tool_result` extension that
+  replaces text content and keeps image parts.
 - `docs/14-distribution.md`: coverage matrix, install, verification, removal.
-  The MCP-only harnesses compress MCP results, not their built-in shell/read
-  output; only OpenCode exposes a tool-result rewrite hook.
+  The limit is per harness: Claude Code (`updatedToolOutput`) and Pi
+  (`tool_result`) reduce built-in output; Codex exposes only
+  `updatedMCPToolOutput`; Antigravity exposes no tool-result hook.
 
 ## [0.3.0] - 2026-11-30
 

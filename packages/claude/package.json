@@ -1,0 +1,11 @@
+{
+  "name": "@slice-x/claude",
+  "version": "0.3.0",
+  "type": "module",
+  "description": "Claude Code PostToolUse adapter: shape-preserving tool-output reduction.",
+  "license": "MIT",
+  "main": "./hook.mjs",
+  "dependencies": {
+    "@slice-x/core": "0.3.0"
+  }
+}
