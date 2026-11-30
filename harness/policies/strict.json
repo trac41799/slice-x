@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "profile": "strict",
+  "budget": {
+    "usableRatio": 0.6,
+    "buckets": { "pinned": 0.3, "recent": 0.3, "jit": 0.3, "slack": 0.1 },
+    "caps": {
+      "l1Tokens": 3000,
+      "l3IndexTokens": 3000,
+      "l2CheckpointTokens": 8000,
+      "inlineResultTokens": 2000,
+      "toolSurfaceTokens": 3000
+    },
+    "capRatios": {
+      "l1": 0.05,
+      "l3Index": 0.05,
+      "l2Checkpoint": 0.12,
+      "inlineResult": 0.03,
+      "toolSurface": 0.05
+    }
+  },
+  "compaction": {
+    "triggerRatio": 0.6,
+    "emergencyRatio": 0.85,
+    "keepRecentRatio": 0.18,
+    "keepRecentCap": 24000,
+    "absoluteCeiling": 120000,
+    "summarizeFrom": "ledger",
+    "alignToTruncationStep": true
+  },
+  "truncation": {
+    "toolOutputChars": 300,
+    "textChars": 6000,
+    "keepRecentMessages": 6,
+    "stepMessages": 12
+  },
+  "media": { "evictAfterMessages": 12 },
+  "cache": {
+    "order": "immutable_first",
+    "reminders": "tail",
+    "refreshOn": ["session_start", "compaction", "history_clear"]
+  },
+  "execution": {
+    "surfaceTokensMax": 3000,
+    "sandbox": "isolate",
+    "network": "deny",
+    "credentials": "proxy",
+    "resultTokensMax": 2000,
+    "maxFullSchemasPerTurn": 1,
+    "workspace": "read-only",
+    "maxSteps": 30,
+    "maxWallClockS": 120
+  },
+  "quality": {
+    "baseline": "best_unmanaged",
+    "smoke": { "n": 30, "marginPp": 5 },
+    "release": { "n": 1000, "marginPp": 2 },
+    "criticalFactRecall": 1.0,
+    "cacheHitFirstRequestMin": 0.8,
+    "cacheHitSteadyMin": 0.92,
+    "recallCallsPerTask": [0.2, 3.0]
+  }
+}

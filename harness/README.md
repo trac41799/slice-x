@@ -16,6 +16,9 @@ evals/       needle suite and non-inferiority protocol
 - Policies are data; changing a threshold must not require code.
 - One plane per folder; no cross-plane imports except through `core/contracts`.
 
+Adapter folders are reference contracts for v0.2. No implementation is shipped
+until the core planes exist.
+
 ## Build order
 
 `ledger → state → budget → assembler → evidence → execution`.

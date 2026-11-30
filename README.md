@@ -66,6 +66,8 @@ Start here:
 
 `v0.1` — design and scaffold. No runtime implementation yet. Interfaces in
 [docs/06-interfaces.md](docs/06-interfaces.md) are the contract to build against.
+v0.1 is single-agent; L3 consolidation and multi-agent are v0.2
+([docs/07-adoption.md](docs/07-adoption.md)).
 
 ## Verify
 

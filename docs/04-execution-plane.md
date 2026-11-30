@@ -20,9 +20,9 @@ interface Execution {
 }
 
 interface RunResult {
-  output: unknown;            // reduced, ≤4K tokens
+  output: unknown;            // reduced; combined envelope ≤4K tokens
   artifacts: ArtifactHandle[];// full data, outside context
-  logs: string;               // console output only
+  logs: string;               // tail preview only; full log externalized
   usage: { calls: number; tokens_in: number; tokens_out: number };
 }
 ```
@@ -33,8 +33,9 @@ Normative rules:
 2. **Typed API, not prose schemas.** Generate a typed interface from the underlying spec; the model imports it.
 3. **Sandbox by default.** No ambient network, no ambient credentials, no filesystem escape.
 4. **Reduce before return.** Filter, aggregate, join, paginate inside the sandbox. Return the answer, not the dataset.
-5. **Artifacts by handle.** Anything above 4K tokens is written out and referenced.
-6. **Search returns references, not definitions.** Full schema only when requested (`detail: "full"`).
+5. **One envelope, one cap.** `output + logs + search(detail:"full")` counts against a single 4K-token budget. Excess is externalized with a tail preview.
+6. **Search returns references, not definitions.** Full schema only when requested; at most 2 full schemas per turn.
+7. **Serialization is explicit.** Non-serializable return values produce a typed error with a pointer to the artifact, never silent stringification.
 
 ## Token math
 
@@ -56,6 +57,9 @@ The last row shows the honest floor: when the model must read most of the data a
 | Sandbox escape | V8 isolate / container with no host mounts; fresh instance per run |
 | Tool confusion | Search returns a small candidate set; execution is explicit |
 | Runaway loops | Step, token, and wall-clock budgets enforced by the executor |
+
+Workspace modes for `RunOptions.workspace`: `deny` (default), `read-only`,
+`copy-on-write`. No mode exposes the host filesystem directly.
 
 Never place secrets in environment variables visible to generated code. Never let generated code hold a long-lived token.
 

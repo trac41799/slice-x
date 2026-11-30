@@ -14,7 +14,11 @@
 | Schema creep | Tool definitions grow every sprint | One tool per endpoint | X plane; deferral; surface cap |
 | Sandbox escape | Generated code reaches host/network | Weak isolation | Fresh isolate; no ambient egress; bindings |
 | Credential leak | Token appears in generated code | Secrets in env | Vault/proxy; never expose to sandbox |
-| Injection via tool output | Model follows instructions in data | Trusting retrieved content | Treat tool output as data; provenance labels |
+| Injection via tool output | Model follows instructions in data | Trusting retrieved content | `trust: untrusted_data`; never promote to constraints/L3 without confirmation |
+| Retrieval poisoning | Attacker text becomes a "rule" | No boundary at state build | Confirmation gate on promotion; provenance on every rule |
+| Recall loop | Repeated recall, starved budget | No loop breaker | 2 retrievals + 2 expansions per turn; last 2 turns protected; escalate |
+| Cold start | First request uncached | No shared prefix | Warm shared prefix; measure first-request hit separately |
+| Artifact sprawl | Unbounded L4 storage | No retention policy | Content hashes, dedupe, tier after task; tombstone handle |
 | Loop runaway | Unbounded calls or tokens | No execution budget | Step/token/wall-clock limits |
 | Compaction storm | Compacts every turn | Threshold too close to kept size | Trigger well above summary + recent |
 | Manifest gap | Cannot replay a decision | No audit trail | Gate: 100% manifest coverage |

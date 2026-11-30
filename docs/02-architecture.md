@@ -59,12 +59,14 @@ Order (immutable → mutable):
 
 1. System contract
 2. Tool index (deferred tools only)
-3. L3 index
-4. L2 latest checkpoint
-5. **L1 state** ← first cache breakpoint after this
-6. Recent verbatim turns
-7. JIT evidence
+3. L3 index ← **primary cache breakpoint**
+4. L2 latest checkpoint ← optional second breakpoint, refreshed only on compaction
+5. **L1 state** — volatile, always in the uncached tail
+6. Recent verbatim turns — uncached tail
+7. JIT evidence — uncached tail
 8. Current user message
+
+L1 mutates every turn (`lastObservation`, `nextAction`). A breakpoint after L1 would invalidate the prefix on every turn, so it must sit after the last stable section.
 
 Policy: [03-context-budget.md](03-context-budget.md).
 
@@ -100,15 +102,22 @@ observe ──▶ append(S) ──▶ update(L1)
                      verify(E) ──fail──▶ escalate(E)
 ```
 
-## Multi-agent
+## Multi-agent (v0.2)
 
-Sub-agents are isolated contexts with a shared ledger. A child returns:
+Reserved, not part of v0.1. Sub-agents are isolated contexts with a shared
+ledger, scoped by `agentId`. A child returns:
 
 - a digest ≤2K tokens,
 - artifact handles,
 - a verdict (pass/fail/uncertain) where applicable.
 
 It never returns its transcript. Anthropic measured sub-agent returns at 1,000–2,000 tokens against tens of thousands explored.
+
+## L4 retention
+
+During a task, artifacts are immutable. After task completion, blobs may be
+deduplicated, compressed, or tiered to cold storage; a tombstone handle remains.
+Invariant 1 protects semantic history, not infinite disk.
 
 ## Deployment shapes
 

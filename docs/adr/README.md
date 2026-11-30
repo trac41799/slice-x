@@ -7,7 +7,9 @@ One decision per record. Accepted ADRs are immutable; supersede with a new numbe
 | [0001](0001-lossless-ledger.md) | Keep an append-only source ledger; never delete context | Accepted |
 | [0002](0002-non-destructive-compaction.md) | Compaction is a read-time view, not a rewrite | Accepted |
 | [0003](0003-execution-boundary.md) | Code Mode is a first-class plane | Accepted |
-| [0004](0004-cache-ordering.md) | Immutable-first prompt ordering with tail reminders | Accepted |
-| [0005](0005-quality-noninferiority.md) | Ship only on non-inferiority vs full-context baseline | Accepted |
+| [0004](0004-cache-ordering.md) | Immutable-first prompt ordering | Superseded by 0006 |
+| [0005](0005-quality-noninferiority.md) | Ship only on non-inferiority vs full-context baseline | Superseded by 0007 |
+| [0006](0006-cache-breakpoint-placement.md) | Breakpoint after L3; L1 stays in the tail | Accepted |
+| [0007](0007-two-tier-noninferiority.md) | Smoke/release tiers; baseline = best unmanaged policy | Accepted |
 
 Format: [MADR](https://adr.github.io/madr/) adapted.

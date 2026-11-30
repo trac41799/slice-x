@@ -24,13 +24,19 @@ Every injected item carries a handle. The model has one recovery tool:
 recall(query | eventId | artifactPath | timeRange): Evidence[]
 ```
 
-Because nothing is deleted, the quality ceiling equals the full-context ceiling minus retrieval failure. Retrieval is the only lossy step, and it is instrumented.
+Because nothing is deleted during a task, the quality ceiling equals the full-context ceiling minus retrieval failure. Retrieval is the only lossy step, and it is instrumented.
 
 Telemetry:
 
 - `recall_calls_per_task` — target 0.2–2.0.
 - `evicted_then_recalled` — target <5% of evictions.
 - Zero recall calls **and** a quality drop ⇒ silent amnesia.
+
+Loop breaker:
+
+- At most **2** sufficiency retrievals and **2** recall expansions per turn.
+- The last **2** verbatim turns are protected from JIT preemption.
+- Exceed the cap → `escalate(E)`, do not loop.
 
 ## Gate 3 — Post-flight verification
 
@@ -44,18 +50,35 @@ The generator never grades itself. Where a separate evaluator is impossible, req
 
 ## Gate 4 — Non-inferiority
 
-Run the same eval against two harnesses: full-context baseline and SLICE-X.
+`Q_full` is not "infinite context." It is the **best unmanaged baseline that
+actually completes the task**:
+
+- full context where the task fits;
+- otherwise, sliding window with the vendor's compaction;
+- same model, prompts, tools, and task set; only the context policy differs.
+
+Two tiers, because a 1pp margin is statistically expensive:
+
+| Tier | When | N (paired tasks) | Margin | Rule |
+|---|---|---|---|---|
+| Smoke | every PR | 30 | 5pp | no critical regression; needles 100% |
+| Release | nightly / release | ≥1,000 | 2pp | paired bootstrap 95% CI upper bound ≤ +2pp |
+
+A 1pp margin needs roughly 3,000–4,000 paired tasks at typical discordance;
+only claim 1pp if the suite actually supports it. Report confidence intervals,
+not point estimates. Use McNemar for pass/fail and bootstrap for rubric scores.
 
 | Metric | Gate | Action if failed |
 |---|---|---|
-| Task pass rate | ≥ baseline − 1pp | Block release |
-| Rubric score | ≥ baseline − 2% | Block release |
+| Task pass rate | CI upper bound ≤ baseline + margin | Block release |
+| Rubric score | CI upper bound ≤ baseline + 2% | Block release |
 | Critical-fact recall | 100% | Block release |
 | Tokens per verified outcome | < baseline | Investigate |
 | p95 latency | ≤ baseline + 20% | Tune retrieval |
 | Recall calls per task | 0.2–2.0 | Tune policy |
 
-Run on every model upgrade and every policy change.
+Run the smoke tier on every policy or prompt change; run the release tier on
+every model upgrade and at release.
 
 ## Gate 5 — Needle regression suite
 
@@ -77,8 +100,12 @@ Any failure is a P0. A single lost critical fact invalidates the run.
 **Primary**
 
 ```
-TVO = billed tokens (input + output + cache writes) / tasks passing acceptance
+TVO = all billed tokens / tasks passing acceptance
 ```
+
+"All billed tokens" includes input, output, cache writes, summarizer calls,
+evaluator calls, and retries. Excluding the cost of compaction flatters the
+result by construction.
 
 **Diagnostic**
 
@@ -98,9 +125,10 @@ Measure quality at 10/25/50/75% fill. Fit the knee. Set `usable` at the knee, no
 
 ## Release checklist
 
-- [ ] Non-inferiority gate passed on the current eval set
+- [ ] Smoke tier passed (N=30, 5pp margin)
+- [ ] Release tier passed (N≥1,000, 2pp margin, CI reported)
 - [ ] Needle suite 100% on critical facts
 - [ ] First-request cache hit >70%
-- [ ] TVO below baseline
+- [ ] TVO below baseline (including compaction and evaluation tokens)
 - [ ] Manifest emitted for every turn
 - [ ] Rollback plan: disable X, then I, then E (in that order)

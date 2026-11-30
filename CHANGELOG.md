@@ -14,3 +14,29 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - JSON Schemas for events, task state, context manifest.
 - Harness plugin scaffold: core planes, model adapters, policies, evals.
 - Repository check script and CI workflow.
+
+## [0.1.1] - 2026-11-30
+
+### Changed
+
+- Cache breakpoint moved to after the L3 index. L1 is volatile and stays in the
+  uncached tail; a breakpoint after L1 invalidated the prefix every turn.
+- Context caps are `min(fixed, ratio × usable)`; compaction-storm invariant added
+  and validated at 64K/128K/256K by `scripts/check.mjs`.
+- L1 overflow now spills closed decisions and old handles to L2 instead of
+  dropping protected items.
+- Execution results share one 4K envelope across output, logs, and full schemas;
+  workspace modes and serialization errors specified.
+- Non-inferiority split into smoke (N=30, 5pp) and release (N≥1,000, 2pp) with
+  confidence intervals; `Q_full` defined as the best unmanaged baseline.
+- Compaction aligned to truncation steps; summarizer and evaluator tokens count
+  in TVO.
+- Recall loop breaker (2 + 2 per turn, last 2 turns protected).
+- Event schema: `trust`, `agentId`, `parentSeq`, `resolvesSeq`.
+- Task state schema: `openErrors`, `decisionsHandle`, `artifactsHandle`.
+- Policies converted to JSON so the budget invariant is machine-checked.
+- ADR-0004 and ADR-0005 superseded by ADR-0006 and ADR-0007; accepted ADRs are
+  now immutable per the contribution convention.
+- L4 retention clarified: blobs may be tiered after task completion; L0 metadata
+  and content hashes remain.
+- L3 consolidation and multi-agent explicitly deferred to v0.2.

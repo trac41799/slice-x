@@ -6,7 +6,7 @@
 - Decisions are ADRs in `docs/adr/NNNN-title.md`; one decision per ADR; never edit an accepted ADR, supersede it.
 - Specs use JSON Schema 2020-12 in `spec/`.
 - Harness plugins live in `harness/{core,adapters}/<plane>/`; each has a `README.md` stating contract, inputs, outputs, and anti-patterns.
-- Policies are data, not code: `harness/policies/*.yaml`.
+- Policies are data, not code: `harness/policies/*.json`.
 - RFC 2119 keywords (`MUST`, `SHOULD`, `MAY`) are normative in docs.
 
 ## Change flow

@@ -73,12 +73,43 @@ function checkAdrs() {
 }
 
 function checkPolicies() {
-  const files = walk("harness/policies").filter((f) => f.endsWith(".yaml"));
+  const files = walk("harness/policies").filter((f) => f.endsWith(".json"));
+  const issues = [];
   for (const f of files) {
-    const text = readFileSync(join(root, f), "utf8");
-    if (!/^version:\s*1$/m.test(text)) fail("policy shape", f);
+    let p;
+    try {
+      p = JSON.parse(readFileSync(join(root, f), "utf8"));
+    } catch (err) {
+      issues.push(`${f}: ${err.message}`);
+      continue;
+    }
+    if (p.version !== 1) issues.push(`${f}: version must be 1`);
+    const bucketSum = Object.values(p.budget.buckets).reduce((a, b) => a + b, 0);
+    if (Math.abs(bucketSum - 1) > 1e-9) issues.push(`${f}: buckets sum to ${bucketSum}`);
+    for (const window of [65536, 131072, 262144]) {
+      const usable = window * p.budget.usableRatio;
+      const c = p.budget.caps;
+      const r = p.budget.capRatios;
+      const effective = {
+        l1: Math.min(c.l1Tokens, r.l1 * usable),
+        l3: Math.min(c.l3IndexTokens, r.l3Index * usable),
+        l2: Math.min(c.l2CheckpointTokens, r.l2Checkpoint * usable),
+        surface: Math.min(c.toolSurfaceTokens, r.toolSurface * usable),
+        inline: Math.min(c.inlineResultTokens, r.inlineResult * usable),
+        keep: Math.min(p.compaction.keepRecentCap, p.compaction.keepRecentRatio * usable),
+      };
+      const pinned = effective.l1 + effective.l3 + effective.l2 + effective.surface;
+      const lhs = pinned + effective.keep + effective.inline;
+      const rhs = (p.compaction.triggerRatio - 0.1) * usable;
+      if (lhs > rhs) {
+        issues.push(
+          `${f}@${window}: compaction storm risk ${lhs.toFixed(0)} > ${rhs.toFixed(0)}`
+        );
+      }
+    }
   }
-  pass("policy shape", `${files.length} policies`);
+  if (issues.length) fail("policy budget", issues.join("; "));
+  else pass("policy budget", `${files.length} profiles × 3 windows`);
 }
 
 function checkMarkers() {
@@ -109,6 +140,8 @@ const required = [
   "docs/adr/0003-execution-boundary.md",
   "docs/adr/0004-cache-ordering.md",
   "docs/adr/0005-quality-noninferiority.md",
+  "docs/adr/0006-cache-breakpoint-placement.md",
+  "docs/adr/0007-two-tier-noninferiority.md",
   "spec/event.schema.json",
   "spec/task-state.schema.json",
   "spec/manifest.schema.json",
@@ -122,15 +155,15 @@ const required = [
   "harness/adapters/anthropic/README.md",
   "harness/adapters/openai/README.md",
   "harness/adapters/local/README.md",
-  "harness/policies/default.yaml",
-  "harness/policies/strict.yaml",
+  "harness/policies/default.json",
+  "harness/policies/strict.json",
   "harness/evals/needles/basic.json",
   "harness/evals/noninferiority/README.md",
   "examples/minimal-loop/README.md",
 ];
 
 requireFiles(required);
-parseJsonFiles(["spec", "harness/evals"]);
+parseJsonFiles(["spec", "harness/evals", "harness/policies"]);
 checkSchemas();
 checkDocLinks();
 checkAdrs();

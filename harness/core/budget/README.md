@@ -12,8 +12,10 @@ usage(): BucketUsage
 ## Requirements
 
 - Apply the four-question admission test.
-- Enforce bucket shares and hard caps from policy.
+- Enforce `min(fixed_cap, ratio × usable)` for every cap.
+- Enforce the compaction-storm invariant before selecting.
 - Enforce the eviction ladder; never evict protected items.
+- Cap recall expansion at 2 per turn; protect the last 2 verbatim turns.
 - Emit `included` / `excluded` records for the manifest.
 
 ## Inputs

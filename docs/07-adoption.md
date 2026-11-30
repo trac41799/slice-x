@@ -2,6 +2,16 @@
 
 Build in this order. Each phase is independently valuable and independently reversible.
 
+## Version scope
+
+| Version | Planes | Notes |
+|---|---|---|
+| v0.1 | S, L1/L2/L4, X, I, C, E | Single agent. L3 is a read-only index if present. |
+| v0.2 | + L3 consolidation, multi-agent | Offline consolidation, shared-ledger scoping. |
+
+Adapter folders are reference contracts, not implementations. Keep them
+documented; ship none until one runtime exists.
+
 | Phase | Change | Expected effect | Risk |
 |---|---|---|---|
 | 0 | Manifest + telemetry + full-context baseline eval | Makes everything measurable | None |
@@ -9,8 +19,8 @@ Build in this order. Each phase is independently valuable and independently reve
 | 2 | L1 state + budgeted assembler + frozen prefix | Cache hit >90%; 30–68% cost reduction | Low |
 | 3 | Non-destructive compaction + `recall()` | 84% token cut on long search; +29–39% quality | Medium |
 | 4 | Execution plane (Code Mode) | Tool surface ~1K tokens regardless of API size | Medium |
-| 5 | L3 representations (wikis/indexes) + offline consolidation | +35pp on multi-hop synthesis; ~20K tokens/question saved | Medium |
-| 6 | Sub-agents + evaluator gate | Isolation without context pollution | Higher |
+| 5 (v0.2) | L3 representations (wikis/indexes) + offline consolidation | +35pp on multi-hop synthesis; ~20K tokens/question saved | Medium |
+| 6 (v0.2) | Sub-agents + evaluator gate | Isolation without context pollution | Higher |
 
 ## Phase detail
 

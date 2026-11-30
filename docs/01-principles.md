@@ -15,6 +15,13 @@ Ten invariants. A harness that violates one is not SLICE-X, regardless of benchm
 | 9 | **Tool-surface cost is fixed, not linear in API size.** | Linear schemas guarantee eventual exhaustion. | 2,500 endpoints at ~1K tokens vs 1.17M naive; Tool Search −85%. |
 | 10 | **Efficiency is only claimed against a measured quality floor.** | Token savings without a quality gate is silent regression. | Anthropic evaluator separation; this design's non-inferiority gate. |
 
+## Scope of invariant 1
+
+Invariant 1 protects **semantic history during a task**. After a task completes,
+L4 blobs may be deduplicated, compressed, or tiered to cold storage, provided a
+content hash and tombstone handle remain. L0 metadata is permanent. "Nothing is
+deleted" is not a promise of infinite disk.
+
 ## How to use these
 
 - **Design review:** reject a proposal that violates any invariant.

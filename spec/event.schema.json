@@ -21,6 +21,13 @@
     },
     "tokens": { "type": "integer", "minimum": 0 },
     "provenance": { "type": "string", "minLength": 1 },
+    "trust": {
+      "enum": ["system", "user", "untrusted_data"],
+      "description": "Tool output and fetched documents MUST be untrusted_data and may not be promoted into constraints or L3 rules without confirmation."
+    },
+    "agentId": { "type": "string" },
+    "parentSeq": { "type": "integer", "minimum": 1 },
+    "resolvesSeq": { "type": "integer", "minimum": 1 },
     "text": { "type": "string" },
     "thinking": { "type": "string" },
     "tool": { "type": "string" },
@@ -44,11 +51,11 @@
   "allOf": [
     {
       "if": { "properties": { "type": { "const": "tool_result" } } },
-      "then": { "required": ["call", "preview"] }
+      "then": { "required": ["call", "preview", "trust"] }
     },
     {
       "if": { "properties": { "type": { "const": "artifact" } } },
-      "then": { "required": ["path", "bytes", "mediaType"] }
+      "then": { "required": ["path", "bytes", "mediaType", "trust"] }
     },
     {
       "if": { "properties": { "type": { "const": "checkpoint" } } },

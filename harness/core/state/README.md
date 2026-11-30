@@ -13,10 +13,12 @@ snapshot(): TaskState
 ## Requirements
 
 - Schema-valid against `spec/task-state.schema.json`.
-- Hard cap 4K tokens; drop history before dropping constraints.
 - Updated every turn before assembly.
+- Hard cap 4K tokens; spill closed decisions and old handles at 3.5K.
+- Keep active constraints, acceptance criteria, and unresolved errors inline.
 - `nextAction` is always non-empty.
 - Decisions carry evidence seq ids and may be superseded, never edited.
+- `decisionsHandle` / `artifactsHandle` point to spilled content in L2.
 
 ## Resume test
 

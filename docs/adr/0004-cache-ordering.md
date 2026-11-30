@@ -1,6 +1,6 @@
 # 0004 — Immutable-first prompt ordering
 
-- **Status:** Accepted
+- **Status:** Superseded by [0006](0006-cache-breakpoint-placement.md)
 - **Date:** 2026-11-30
 
 ## Context

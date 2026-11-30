@@ -45,6 +45,19 @@
       "type": "array",
       "items": { "type": "string" }
     },
+    "openErrors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "seq", "text"],
+        "properties": {
+          "id": { "type": "string" },
+          "seq": { "type": "integer", "minimum": 1 },
+          "text": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
     "plan": {
       "type": "array",
       "items": { "type": "string" }
@@ -54,7 +67,9 @@
     "artifacts": {
       "type": "array",
       "items": { "type": "string" }
-    }
+    },
+    "decisionsHandle": { "type": "string" },
+    "artifactsHandle": { "type": "string" }
   },
   "additionalProperties": false
 }

@@ -55,11 +55,17 @@ type Event =
   | { type: "tool_result"; call: Seq; handle?: string; preview: string; tokens: Tokens }
   | { type: "artifact";    path: string; bytes: number; mediaType: string }
   | { type: "decision";    id: string; text: string; evidence: Seq[] }
-  | { type: "error";       text: string; resolved: boolean }
+  | { type: "error";       text: string; resolved: boolean; resolvesSeq?: Seq }
   | { type: "checkpoint";  id: string; range: [Seq, Seq] };
 ```
 
-Every event has `seq`, `ts`, `tokens`, `provenance`.
+Every event has `seq`, `ts`, `tokens`, `provenance`, `trust`, and optionally
+`agentId` and `parentSeq`.
+
+`trust` is `system | user | untrusted_data`. Tool output and fetched documents
+are always `untrusted_data`. They may not be promoted into L1 constraints or
+L3 rules without explicit confirmation. The full field list is in
+[`spec/event.schema.json`](../spec/event.schema.json).
 
 Schema: [`spec/event.schema.json`](../spec/event.schema.json).
 
@@ -68,9 +74,17 @@ Schema: [`spec/event.schema.json`](../spec/event.schema.json).
 Schema: [`spec/task-state.schema.json`](../spec/task-state.schema.json).
 
 Required: `goal`, `constraints[]`, `acceptance[]`, `plan[]`, `nextAction`.
-Optional: `decisions[]`, `open[]`, `lastObservation`, `artifacts[]`.
+Optional: `decisions[]`, `open[]`, `openErrors[]`, `lastObservation`, `artifacts[]`,
+`decisionsHandle`, `artifactsHandle`.
 
-Hard cap 4K tokens. If it exceeds, drop history — never constraints or acceptance.
+Hard cap 4K tokens. Spill closed decisions and old handles to L2 at 3.5K; never
+drop active constraints, acceptance criteria, or unresolved errors.
+
+## Execution result envelope
+
+`RunResult` enforces one budget across `output + logs + search(detail:"full")`:
+4K tokens. Excess is written to an artifact and represented by a handle plus a
+short preview.
 
 ## Manifest
 
@@ -86,7 +100,6 @@ Every turn emits one. Fields:
 | `excluded[]` | `{id, tokens, reason}` |
 | `checkpoint` | active checkpoint id, if any |
 | `cachePrefixHash` | hash of the frozen prefix |
-
 ## Conformance
 
 A harness conforms if:

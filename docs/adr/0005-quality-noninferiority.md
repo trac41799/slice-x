@@ -1,6 +1,6 @@
 # 0005 — Ship on non-inferiority, not on token savings
 
-- **Status:** Accepted
+- **Status:** Superseded by [0007](0007-two-tier-noninferiority.md)
 - **Date:** 2026-11-30
 
 ## Context

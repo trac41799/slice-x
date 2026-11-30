@@ -15,7 +15,9 @@ run(code: string, opts: RunOptions): Promise<RunResult>
 - Typed API generated from the underlying spec.
 - Fresh sandbox per run; no ambient network; no ambient credentials.
 - Credentials injected by proxy/binding, never visible to generated code.
-- Reduce inside the sandbox; return ≤4K tokens plus artifact handles.
+- One 4K envelope across `output + logs + full schemas`; excess externalized.
+- Workspace mode `deny | read-only | copy-on-write`; default `read-only`.
+- Serialization failures are typed, with an artifact pointer.
 - Enforce step, token, and wall-clock budgets.
 
 ## Outputs
