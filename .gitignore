@@ -10,3 +10,7 @@ Thumbs.db
 .idea/
 .slicex/
 artifacts/
+
+# eval scratch logs
+real-*.txt
+raw-*.txt
