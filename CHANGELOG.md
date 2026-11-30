@@ -32,8 +32,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   working-set reduction is diagnostic only.
 - `npm run check` now runs the surface-budget check.
 - Real-repo reports decompose the token delta into step count and per-step
-  effect, report the reduction hit rate, and reset each task directory so a
-  repeat never inherits the previous run.
+  effect, report the reduction hit rate, and give each run a unique task
+  directory so a repeat never inherits the previous run.
 
 ## [0.2.0] - 2026-11-30
 

@@ -63,7 +63,7 @@ export function runRealOne({
 }) {
   const task = realTaskById(taskId);
   if (!task) throw new Error(`unknown real task: ${taskId}`);
-  const prepared = prepareRealTask({ root, taskId, arm });
+  const prepared = prepareRealTask({ root, taskId, arm, repeat });
   const testsBefore = hashTree(join(prepared.dir, "packages/core/test"));
   const started = Date.now();
   const args = ["run", "--dir", prepared.dir, "--model", model, "--format", "json", "--auto"];
@@ -109,6 +109,7 @@ export function runRealOne({
     spawnError: agent.error?.message ?? null,
     timedOut: agent.error?.code === "ETIMEDOUT",
     durationMs,
+    runDir: prepared.dir,
     contextTokens: parsed.contextTokens,
     inputTokens: parsed.inputTokens,
     cacheReadTokens: parsed.cacheReadTokens,
@@ -368,7 +369,8 @@ export function renderRealReport({ results, model, generatedAt = new Date().toIS
 export function attachMetrics(root, results) {
   return results.map((result) => {
     if (result.observedToolCalls !== undefined) return result;
-    const metrics = readMetrics(join(root, result.arm, result.task));
+    const dir = result.runDir ?? join(root, result.arm, result.task);
+    const metrics = readMetrics(dir);
     const toolMetrics = metrics.filter((m) => m.tool);
     return {
       ...result,

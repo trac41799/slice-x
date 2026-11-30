@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -120,14 +120,14 @@ export function prepareRealTask({
   root,
   taskId,
   arm,
+  repeat = 1,
   baseRepo = process.env.SLICE_X_REAL_REPO ?? DEFAULT_REPO,
 }) {
   const task = realTaskById(taskId);
   if (!task) throw new Error(`unknown real task: ${taskId}`);
-  const dir = join(root, arm, taskId);
-  // A repeat must not inherit the previous run's fixed source, stray files,
-  // or .slicex ledger. cpSync overwrites but never deletes, so reset first.
-  rmSync(dir, { recursive: true, force: true });
+  // Unique per run: a repeat never inherits source, stray files, or a ledger,
+  // and Windows never has to delete a directory a child process still holds.
+  const dir = join(root, arm, taskId, `r${repeat}-${Date.now().toString(36)}`);
   mkdirSync(dir, { recursive: true });
   cpSync(baseRepo, dir, { recursive: true, filter: copyFilter });
 

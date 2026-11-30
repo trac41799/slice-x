@@ -60,7 +60,7 @@ test("a repeat starts from a clean copy, not the previous run", () => {
       arm: "bare",
       baseRepo: repo,
     });
-    assert.equal(second.dir, first.dir);
+    assert.notEqual(second.dir, first.dir);
     assert.equal(existsSync(join(second.dir, "STRAY.txt")), false);
     assert.equal(existsSync(join(second.dir, ".slicex", "metrics.jsonl")), false);
     const source = readFileSync(join(second.dir, "packages/core/src/occupancy.ts"), "utf8");

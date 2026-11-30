@@ -52,8 +52,9 @@ Other facts:
 `<arm>/<task>` directory across repeats. `cpSync` overwrites but never deletes,
 so repeat 2 inherited repeat 1's fixed source, stray files, and `.slicex`
 ledger. The numbers above are paired but not fully independent. The harness now
-deletes the directory before copying, and a clean rerun is in progress
-(`clean-2026-11-30`).
+uses a unique directory per run (a delete-first attempt hit a Windows `EPERM`
+on a lingering child handle), and a clean rerun is in progress
+(`clean2-2026-11-30`).
 
 ## 3. Goal
 
@@ -112,8 +113,8 @@ observed quality loss. The claim attached to it was wrong.
 4. Hermetic eval config: same config in both arms, no global MCP servers, no
    notification plugin, minimal instructions; bare loads a no-op plugin so
    plugin loading is identical. Audit the surface first.
-5. Fresh copy per run: delete the destination before copying; a repeat never
-   inherits the previous source or ledger. Implemented and unit-tested.
+5. Fresh copy per run: a unique directory per run; a repeat never inherits the
+   previous source or ledger. Implemented and unit-tested.
 6. n≥5 repeats per task, pre-registered decision rule, paired bootstrap CI,
    alternating order. No efficiency claim from a CI spanning zero.
 
@@ -137,7 +138,7 @@ observed quality loss. The claim attached to it was wrong.
 |---|---|---|
 | 1 | Add decomposition + hit rate to the eval report | Unit test with known step/token split; `npm run check` |
 | 2 | Correct README, conformance, ADR-0013, QA report | Docs state quality-only for L1 |
-| 3 | Reset each task directory before copying | Unit test: stray file and `.slicex` gone on repeat |
+| 3 | Unique task directory per run | Unit test: repeat gets a distinct dir with no stray file or `.slicex` |
 | 4 | Build hermetic eval config and no-op plugin arm | First-step tokens identical across arms |
 | 5 | Rerun 5 tasks × 5 repeats × 2 arms | CI reported; zero-degradation gate still PASS |
 | 6 | Surface audit of global config | Token cost per MCP server recorded |
