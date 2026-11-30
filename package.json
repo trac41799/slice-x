@@ -22,7 +22,8 @@
     "api:validate": "node scripts/api-eval.mjs",
     "mcp:validate": "node scripts/mcp-eval.mjs",
     "mcp:noproxy": "node scripts/mcp-noproxy.mjs",
-    "floor:validate": "node scripts/floor-eval.mjs"
+    "floor:validate": "node scripts/floor-eval.mjs",
+    "stats": "node scripts/session-stats.mjs"
   },
   "devDependencies": {
     "ajv": "^8.20.0"

@@ -89,7 +89,9 @@ the conditional on-demand skill proxy, and fails without it
 The redesigned MCP browser holdout (compact results + browser recipe) cuts
 **86.8%** (82,805 → 10,914) with quality passing. Against an already-lean 4-tool bare the floor is
 **8.5–47.3%** across four runs (retention 14.5–20.4%). The >50% claim is
-therefore **surface-dependent, not universal** (`docs/qa/l2-mcp-2026-11-30.md`).
+therefore **surface-dependent, not universal** (`docs/qa/l2-mcp-2026-11-30.md`). The `/slicex-stats` command and `npm run stats`
+show per-session tool-boundary savings; the plugin must be installed globally
+(`docs/13-monitoring.md`).
 [docs/11-conformance.md](docs/11-conformance.md) states the level.
 
 The X-plane primitives for a future L2 harness are in place:
