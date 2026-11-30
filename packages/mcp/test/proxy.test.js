@@ -30,7 +30,9 @@ test("config validation rejects a server without a command", () => {
   assert.throws(() => validateConfig({ servers: { bad: { args: [] } } }), /needs a command/);
   const ok = validateConfig({ servers: { good: { command: "node", args: ["x"] } }, maxTokens: 900 });
   assert.equal(ok.maxTokens, 900);
+  assert.equal(ok.toon, true);
   assert.equal(ok.servers.good.command, "node");
+  assert.equal(validateConfig({ toon: false }).toon, false);
 });
 
 test("config loads from <cwd>/.slicex/mcp.json and from an explicit path", () => {
@@ -77,6 +79,56 @@ test("global registry keeps existing entries and drops the proxy itself", () => 
   assert.equal(merged.keep.command, "old");
   assert.equal(merged.add.command, "a");
   assert.equal("slicex" in merged, false);
+});
+
+test("JSON MCP results are TOON-encoded and the JSON artifact is kept", async () => {
+  const cwd = dir();
+  const rows = Array.from({ length: 50 }, (_, index) => ({
+    id: index,
+    name: `user-${index}`,
+    active: index % 2 === 0,
+    score: index * 1.5,
+  }));
+  const value = { rows, total: rows.length };
+  const proxy = new McpProxy({
+    cwd,
+    maxTokens: 4000,
+    servers: { data: { command: "node", args: [fixture] } },
+    clientFactory: () =>
+      fakeClient({
+        tools: [{ name: "data", inputSchema: {} }],
+        result: {
+          content: [{ type: "text", text: JSON.stringify(value) }],
+          structuredContent: value,
+        },
+      }),
+  });
+  const result = await proxy.handle({ server: "data", action: "call", tool: "data", args: {} });
+  assert.equal(result.format, "toon");
+  assert.match(result.text, /TOON:/);
+  assert.match(result.text, /Full result \(JSON\):/);
+  assert.equal(JSON.parse(readFileSync(result.artifactPath, "utf8")).total, rows.length);
+  const entry = JSON.parse(readFileSync(join(cwd, ".slicex", "metrics.jsonl"), "utf8").trim().split("\n").at(-1));
+  assert.equal(entry.format, "toon");
+  assert.ok(entry.saved > 0);
+});
+
+test("toon:false keeps the text path", async () => {
+  const cwd = dir();
+  const proxy = new McpProxy({
+    cwd,
+    maxTokens: 4000,
+    toon: false,
+    servers: { data: { command: "node", args: [fixture] } },
+    clientFactory: () =>
+      fakeClient({
+        tools: [{ name: "data", inputSchema: {} }],
+        result: { content: [{ type: "text", text: JSON.stringify({ rows: [1, 2, 3] }) }] },
+      }),
+  });
+  const result = await proxy.handle({ server: "data", action: "call", tool: "data", args: {} });
+  assert.equal(result.format, "text");
+  assert.doesNotMatch(result.text, /TOON:/);
 });
 
 test("servers action lists configured names", async () => {
@@ -209,6 +261,16 @@ test("the stdio server completes initialize, tools/list, and a reduced tools/cal
     });
     assert.equal(call.result.isError, false);
     assert.match(call.result.content[0].text, /result reduced/);
+
+    const toon = await send({
+      jsonrpc: "2.0",
+      id: 4,
+      method: "tools/call",
+      params: { name: "mcp", arguments: { server: "echo", action: "call", tool: "json", args: {} } },
+    });
+    assert.equal(toon.result.isError, false);
+    assert.match(toon.result.content[0].text, /TOON:/);
+    assert.match(toon.result.content[0].text, /Full result \(JSON\):/);
   } finally {
     child.stdin.end();
     child.kill();

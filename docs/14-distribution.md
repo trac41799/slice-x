@@ -66,6 +66,7 @@ overwrites an edit.
 ```json
 {
   "maxTokens": 4000,
+  "toon": true,
   "servers": {
     "browser": {
       "command": "npx",
@@ -74,6 +75,11 @@ overwrites an edit.
   }
 }
 ```
+
+`toon` applies to MCP calls only. JSON objects/arrays are re-encoded as TOON
+when that is smaller than the text the model would otherwise receive; the
+original JSON is kept as a `.json` artifact. Set `"toon": false` to disable it.
+It does not affect built-in tool output in OpenCode, Claude Code, or Pi.
 
 Resolution order:
 
@@ -92,10 +98,13 @@ The model sees one tool, `mcp`:
 | `describe` | `server`, `tool` | required fields only |
 | `call` | `server`, `tool`, `args` | result, reduced above `maxTokens` |
 
-A reduced result keeps a preview and returns a handle plus the artifact path.
-Full bytes stay in `.slicex/artifacts/`. Image parts are written as files; the
-base64 payload never enters the model context. Every call appends to
-`.slicex/metrics.jsonl`, so `/slicex-stats` and `npm run stats` include it.
+A reduced result keeps a head+tail preview and returns a handle plus the
+artifact path. Full bytes stay in `.slicex/artifacts/`. Image parts are written
+as files; the base64 payload never enters the model context. With `toon`
+enabled, JSON-shaped results are re-encoded as TOON when smaller; the original
+JSON is stored as a `.json` artifact. Every call appends to
+`.slicex/metrics.jsonl`, including `format: "toon"` or `format: "text"`, so
+`/slicex-stats` and `npm run stats` include it.
 
 ## Verify
 

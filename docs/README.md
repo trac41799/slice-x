@@ -33,6 +33,7 @@ Read in order. Each doc is normative unless marked otherwise.
 | [qa/context-compaction-2026-11-30](qa/context-compaction-2026-11-30.md) | Are the six compaction practices real or viral? |
 | [qa/spec-review-2026-11-30](qa/spec-review-2026-11-30.md) | What did the critic find, and how was it resolved? |
 | [qa/distribution-2026-11-30](qa/distribution-2026-11-30.md) | Which harnesses actually expose a tool-output hook, and what was verified live? |
+| [qa/toon-2026-11-30](qa/toon-2026-11-30.md) | Does TOON actually reduce MCP payloads, and where does it lose? |
 | [qa/terminal-bench](qa/terminal-bench.md) | What happened when Terminal-Bench 4.0 was attempted? |
 
 Decisions: [adr/](adr/).

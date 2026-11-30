@@ -1,7 +1,8 @@
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
-import { ExecutionEnvelope, estimateTokens } from "@slice-x/core";
+import { ExecutionEnvelope, estimateTokens, previewText } from "@slice-x/core";
 import { artifactDirFor, resolveServerCwd } from "./config.js";
+import { encodeForModel } from "./toon.js";
 import { McpClient } from "./upstream.js";
 
 const SAFE = /[^A-Za-z0-9_.-]+/g;
@@ -49,6 +50,7 @@ export class McpProxy {
     servers = {},
     cwd = process.cwd(),
     maxTokens = 4000,
+    toon = true,
     artifactDir = artifactDirFor(cwd),
     metricsPath = join(cwd, ".slicex", "metrics.jsonl"),
     sessionID = process.env.SLICE_X_SESSION ?? null,
@@ -57,6 +59,7 @@ export class McpProxy {
     this.servers = servers;
     this.cwd = cwd;
     this.maxTokens = maxTokens;
+    this.toon = toon;
     this.artifactDir = artifactDir;
     this.metricsPath = metricsPath;
     this.sessionID = sessionID;
@@ -170,17 +173,67 @@ export class McpProxy {
       const marker = stored.length
         ? `\n[${stored.length} binary part(s) saved: ${stored.map((path) => `"${path}"`).join(", ")}]`
         : "";
-      const text = `${result?.isError ? "ERROR: " : ""}${raw}${marker}`;
       const envelope = new ExecutionEnvelope({ maxTokens: this.maxTokens, artifactDir: this.artifactDir });
+
+      // TOON is a representation change for JSON-shaped results only. The
+      // original JSON is always stored, so the encoding stays retrieval-lossless.
+      if (!result?.isError && this.toon) {
+        const candidate = encodeForModel({
+          text: raw,
+          structured: result?.structuredContent,
+          toon: this.toon,
+        });
+        if (candidate) {
+          const artifact = envelope.store({
+            content: JSON.stringify(candidate.value, null, 2),
+            tool: `mcp-${safe(server)}`,
+            call: safe(id),
+            extension: "json",
+          });
+          const header = `[${artifact.handle}] TOON: ${candidate.before} JSON tokens -> ${candidate.after} TOON tokens\nFull result (JSON): ${artifact.artifactPath}\n\n`;
+          const budget = Math.max(0, this.maxTokens - estimateTokens(header));
+          const inline =
+            estimateTokens(candidate.encoded) <= budget
+              ? candidate.encoded
+              : previewText(candidate.encoded, budget);
+          const text = `${header}${inline}${marker}`;
+          const after = estimateTokens(text);
+          this.metric({
+            ts: new Date().toISOString(),
+            sessionID: this.sessionID,
+            tool: `mcp:${server}:${tool}`,
+            callID: id,
+            format: "toon",
+            reduced: true,
+            tokensBefore: candidate.before,
+            tokensAfter: after,
+            saved: Math.max(0, candidate.before - after),
+            handle: artifact.handle,
+          });
+          return {
+            text,
+            isError: false,
+            reduced: true,
+            format: "toon",
+            tokensBefore: candidate.before,
+            tokensAfter: after,
+            handle: artifact.handle,
+            artifactPath: artifact.artifactPath,
+          };
+        }
+      }
+
+      const text = `${result?.isError ? "ERROR: " : ""}${raw}${marker}`;
       const reduced = envelope.reduce({ output: text, tool: `mcp-${safe(server)}`, call: safe(id) });
       this.metric({
         ts: new Date().toISOString(),
         sessionID: this.sessionID,
         tool: `mcp:${server}:${tool}`,
         callID: id,
+        format: "text",
         reduced: reduced.truncated,
         tokensBefore: reduced.tokens,
-        tokensAfter: reduced.tokensAfter ?? estimateTokens(reduced.inline),
+        tokensAfter: estimateTokens(reduced.inline),
         saved: reduced.truncated ? Math.max(0, reduced.tokens - estimateTokens(reduced.inline)) : 0,
         handle: reduced.handle,
       });
@@ -188,6 +241,7 @@ export class McpProxy {
         text: reduced.inline,
         isError: Boolean(result?.isError),
         reduced: reduced.truncated,
+        format: "text",
         tokensBefore: reduced.tokens,
         tokensAfter: estimateTokens(reduced.inline),
         handle: reduced.handle,

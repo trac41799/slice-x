@@ -27,6 +27,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   The limit is per harness: Claude Code (`updatedToolOutput`) and Pi
   (`tool_result`) reduce built-in output; Codex exposes only
   `updatedMCPToolOutput`; Antigravity exposes no tool-result hook.
+- Hardened the execution envelope: the header now carries the full-result
+  path, previews keep the head **and** the tail, artifact names are
+  collision-safe, and `store()` can write an explicit extension.
+- TOON for MCP JSON results (`@toon-format/toon@4.4.0`). The proxy encodes only
+  when TOON is smaller than the text the model would receive, stores the
+  original JSON as a `.json` artifact, records `format: "toon"`, and supports
+  `"toon": false`. Measured: -57.3% on uniform rows, +19.4% on nested tool
+  schemas, so the size guard is required (`docs/qa/toon-2026-11-30.md`).
 
 ## [0.3.0] - 2026-11-30
 

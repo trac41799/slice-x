@@ -33,7 +33,7 @@ Normative rules:
 2. **Typed API, not prose schemas.** Generate a typed interface from the underlying spec; the model imports it.
 3. **Sandbox by default.** No ambient network, no ambient credentials, no filesystem escape.
 4. **Reduce before return.** Filter, aggregate, join, paginate inside the sandbox. Return the answer, not the dataset.
-5. **One envelope, one cap.** `output + logs + search(detail:"full")` counts against a single 4K-token budget. Excess is externalized with a tail preview.
+5. **One envelope, one cap.** `output + logs + search(detail:"full")` counts against a single 4K-token budget. Excess is externalized with a head+tail preview, a handle, and the artifact path.
 6. **Search returns references, not definitions.** Full schema only when requested; at most 2 full schemas per turn.
 7. **Serialization is explicit.** Non-serializable return values produce a typed error with a pointer to the artifact, never silent stringification.
 
@@ -47,6 +47,37 @@ Normative rules:
 | Research workflow | 43,588 tokens | 27,297 tokens | **37%** |
 
 The last row shows the honest floor: when the model must read most of the data anyway, savings are modest. Code Mode wins on *transport*, not on *reasoning*.
+
+## Result serving (L1)
+
+`ExecutionEnvelope` is the serving path used by the OpenCode plugin, the Claude
+Code hook, the Pi extension, and the MCP proxy:
+
+1. Results at or below 4K tokens pass through unchanged.
+2. Larger results are written once to `.slicex/artifacts/` with a
+   collision-safe name (`<tool>-<call>.txt`, then `-2`, `-3`, ...).
+3. The model receives a handle, the full-result path, and a **head+tail**
+   preview. The tail matters because failures usually sit at the end of a log
+   or test transcript.
+4. The full bytes remain readable, so the reduction is lossy in context but
+   retrieval-lossless.
+
+### TOON for MCP JSON
+
+The MCP proxy can re-encode a JSON-shaped result as TOON before serving it.
+This is a representation change, not a summary:
+
+- It applies only to `structuredContent` or text that parses as a JSON object
+  or array.
+- It is used only when the TOON encoding is smaller than the text the model
+  would otherwise receive; otherwise the text path is used.
+- The original JSON is always stored as `.json`, so the encoding remains
+  retrieval-lossless.
+- `"toon": false` in `.slicex/mcp.json` disables it.
+
+TOON is payload-dependent: it wins on uniform rows, loses on deeply nested
+tool schemas, and does nothing for prose. The size guard is what makes it safe
+(`docs/qa/toon-2026-11-30.md`).
 
 ## Security model
 

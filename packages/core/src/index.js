@@ -1,4 +1,4 @@
-export { estimateTokens, truncateToTokens, deepClone } from "./tokens.js";
+export { estimateTokens, truncateToTokens, previewText, deepClone } from "./tokens.js";
 export { DEFAULT_POLICY, effectiveCaps, validatePolicy } from "./policy.js";
 export { Ledger } from "./ledger.js";
 export { StateStore } from "./state.js";

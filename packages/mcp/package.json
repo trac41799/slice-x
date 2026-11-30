@@ -12,6 +12,7 @@
     "slicex-mcp": "./src/server.js"
   },
   "dependencies": {
-    "@slice-x/core": "0.3.0"
+    "@slice-x/core": "0.3.0",
+    "@toon-format/toon": "4.4.0"
   }
 }

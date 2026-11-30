@@ -54,6 +54,7 @@ export function startServer({ cwd, config, maxTokens, session } = {}) {
     servers: loaded.servers,
     cwd: workdir,
     maxTokens: maxTokens ?? loaded.maxTokens,
+    toon: loaded.toon,
     sessionID: session ?? process.env.SLICE_X_SESSION ?? null,
   });
 

@@ -16,6 +16,11 @@ const tools = [
     description: "Return an image part.",
     inputSchema: { type: "object", properties: {} },
   },
+  {
+    name: "json",
+    description: "Return a uniform JSON payload.",
+    inputSchema: { type: "object", properties: {} },
+  },
 ];
 
 function reply(message) {
@@ -65,6 +70,24 @@ process.stdin.on("data", (data) => {
           jsonrpc: "2.0",
           id,
           result: { content: [{ type: "text", text: "x".repeat(size) }] },
+        });
+      } else if (name === "json") {
+        const value = {
+          rows: Array.from({ length: 50 }, (_, index) => ({
+            id: index,
+            name: `user-${index}`,
+            active: index % 2 === 0,
+            score: index * 1.5,
+          })),
+          total: 50,
+        };
+        reply({
+          jsonrpc: "2.0",
+          id,
+          result: {
+            content: [{ type: "text", text: JSON.stringify(value) }],
+            structuredContent: value,
+          },
         });
       } else if (name === "shot") {
         reply({

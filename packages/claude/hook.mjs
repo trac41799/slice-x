@@ -5,7 +5,7 @@
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { estimateTokens, truncateToTokens } from "@slice-x/core";
+import { estimateTokens, previewText } from "@slice-x/core";
 
 const DEFAULT_MAX = Number(process.env.SLICE_X_MAX_TOKENS ?? 4000);
 const SAFE = /[^A-Za-z0-9_.-]+/g;
@@ -63,7 +63,7 @@ export function reduceResponse(response, { maxTokens = DEFAULT_MAX, tool = "tool
   const header = `[${handle}] ${tool} result reduced: ${before} tokens. Full result: ${artifactPath}\n\n`;
 
   if (typeof response === "string") {
-    const value = header + truncateToTokens(response, Math.max(80, maxTokens - estimateTokens(header)));
+    const value = header + previewText(response, Math.max(80, maxTokens - estimateTokens(header)));
     return {
       value,
       tokensBefore: before,

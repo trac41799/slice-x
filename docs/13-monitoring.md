@@ -45,6 +45,11 @@ The `saved` number is the **tool-output reduction at the boundary**, not the
 total session saving versus a bare harness. The total-vs-bare number requires a
 paired eval (`npm run real:validate`, `npm run l2:validate`).
 
+MCP entries also carry `format`: `"toon"` when a JSON result was re-encoded,
+`"text"` otherwise. A TOON entry's `tokensBefore` is the JSON text the model
+would have received; `tokensAfter` includes the handle/path header. The
+original JSON is at the artifact path in that header.
+
 The `compactions` line counts the `compacting`/`compacted` events the plugin
 records. `none recorded` means native compaction has not run in that session,
 not that savings failed.
