@@ -67,7 +67,9 @@ export function runRealOne({
   const testsBefore = hashTree(join(prepared.dir, "packages/core/test"));
   const started = Date.now();
   const args = ["run", "--dir", prepared.dir, "--model", model, "--format", "json", "--auto"];
-  if (arm === "bare") args.push("--pure");
+  // Both arms run the user's real harness. `--pure` would also disable global
+  // plugins (for example sqz), so it cannot serve as the bare arm; only the
+  // project slice-x plugin differs between the arms.
   args.push(
     `${task.prompt} Do not use pnpm or install dependencies. The public suite is run with node --test packages/core/test.`,
   );
@@ -293,6 +295,10 @@ export function renderRealReport({ results, model, generatedAt = new Date().toIS
   lines.push("# Real-repo validation — SLICE-X L1");
   lines.push("");
   lines.push(`**Generated:** ${generatedAt} · **Model:** \`${model}\` · **Paired runs:** ${s.pairs}`);
+  lines.push("");
+  lines.push(
+    "Arms: `bare` = same harness without the project slice-x plugin; `plugin` = harness + slice-x. Both load the same global config and plugins.",
+  );
   lines.push("");
   lines.push("## Zero-degradation gate");
   lines.push("");

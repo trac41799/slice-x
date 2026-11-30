@@ -78,7 +78,8 @@ export function runOne({ taskId, arm, root, model, timeoutMs = 600_000 }) {
     "json",
     "--auto",
   ];
-  if (arm === "bare") args.push("--pure");
+  // Both arms run the user's real harness; only the project plugin differs.
+  // `--pure` would remove global plugins (for example sqz) from bare only.
   args.push(
     `${task.prompt} Do not list the directory; read docs/spec.md, the named source and test files, and package.json.`,
   );
