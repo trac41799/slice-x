@@ -20,7 +20,7 @@ if (!task) {
   process.exit(2);
 }
 
-const result = runAgent({
+const result = await runAgent({
   task,
   dir,
   model,

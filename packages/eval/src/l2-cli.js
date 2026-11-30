@@ -34,7 +34,7 @@ for (const taskId of tasks) {
       const row =
         arm === "bare"
           ? runRealOne({ taskId, arm: "bare", repeat, root: outDir, model })
-          : runL2One({ taskId, repeat, root: outDir, model, maxChunks, chunkSteps, timeoutMs });
+          : await runL2One({ taskId, repeat, root: outDir, model, maxChunks, chunkSteps, timeoutMs });
       rows.push(row);
       writeFileSync(resultsPath, JSON.stringify(rows, null, 2));
       console.log(

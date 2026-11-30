@@ -39,7 +39,7 @@ function run(command, args, cwd, timeout) {
  * hidden test as the bare and plugin arms. Tokens are summed over every
  * model call the worker makes, including its follow-up calls.
  */
-export function runL2One({
+export async function runL2One({
   taskId,
   repeat,
   root,
@@ -47,19 +47,21 @@ export function runL2One({
   maxChunks = 6,
   chunkSteps = 8,
   timeoutMs = 300_000,
+  deadlineMs = 900_000,
 }) {
   const task = realTaskById(taskId);
   if (!task) throw new Error(`unknown real task: ${taskId}`);
   const prepared = prepareRealTask({ root, taskId, arm: "l2", repeat });
   const testsBefore = hashTree(join(prepared.dir, "packages/core/test"));
   const started = Date.now();
-  const result = runAgent({
+  const result = await runAgent({
     task: task.prompt,
     dir: prepared.dir,
     model,
     maxChunks,
     chunkSteps,
     timeoutMs,
+    deadlineMs,
     outDir: join(root, "state", `${taskId}-r${repeat}`),
     log: () => {},
   });

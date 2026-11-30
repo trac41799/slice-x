@@ -11,13 +11,14 @@ import { runChunk } from "./run.js";
  * surface; the next chunk starts from a summary and a diff, never from the
  * previous transcript. Total tokens are the sum over every model call.
  */
-export function runAgent({
+export async function runAgent({
   task,
   dir,
   model,
   maxChunks = 8,
   chunkSteps = 8,
   timeoutMs = 300_000,
+  deadlineMs = 900_000,
   outDir = join(dir, ".slicex", "l2"),
   pure = true,
   log = () => {},
@@ -33,10 +34,11 @@ export function runAgent({
   const chunks = [];
   const logPath = join(outDir, "run.log");
 
-  while (!shouldStop(state, { maxChunks })) {
+  const startedAt = Date.now();
+  while (!shouldStop(state, { maxChunks }) && Date.now() - startedAt < deadlineMs) {
     const prompt = renderPrompt(state);
     const started = Date.now();
-    const run = runChunk({
+    const run = await runChunk({
       dir,
       model,
       prompt,
@@ -76,7 +78,12 @@ export function runAgent({
   }
 
   if (state.status !== "done") {
-    state.status = state.stalls >= 2 ? "stalled" : "budget";
+    state.status =
+      state.stalls >= 2
+        ? "stalled"
+        : Date.now() - startedAt >= deadlineMs
+          ? "deadline"
+          : "budget";
   }
   const saved = {
     task: state.task,
