@@ -56,12 +56,11 @@ reduction is above 50%.
 
 ## Current evidence
 
-The first validated L2 pair (`occupancy-zero`, repeat 2) passed the public
-suite, the hidden test, and the tests-unchanged check. It used **70,702 tokens
-in 2 chunks** against **318,078 tokens** for the bare harness on the same task
-(**−77.8%**). The worker found the exact predicate and applied the one-line fix;
-the second chunk was only a confirmation caused by a stop-marker false negative
-that is now fixed. The full 5-task × 2-repeat run is the claim gate.
+The 5-task × 2-repeat run is complete: **10/10 pairs accepted**, total context
+**4,112,300 → 731,253 (−82.2%)**, per-step **65,275 → 9,622 (−85.3%)**, pair
+bootstrap 95% CI **[−86.4%, −74.8%]**. Every pair is above 50%; the worst is
+−63.0%. The public suite, hidden test, and tests-unchanged check passed in all
+ten. Full table: [`qa/l2-validation-2026-11-30.md`](../qa/l2-validation-2026-11-30.md).
 
 ## Limits
 

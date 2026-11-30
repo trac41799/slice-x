@@ -45,8 +45,12 @@ harness.
 `optcompact` v0.5.0. Plugin and bare both accepted every completed pair (15/15
 in the isolated run); no degradation. The isolated A/B measured −7.3% total and
 −3.6% per step, CI [−18.6%, +13.6%]: small, step-count-dominated, not
-distinguishable from zero. L1 is quality-preserving, not a 50% mechanism. The
-lean L2 surface is measured at 6,239 tokens (`bash` + `read`) versus 69,521 for
-the default isolated tool surface; ADR-0014 makes L2 the >50% path. Attribution:
-`docs/qa/rca-real-token-2026-11-30.md`; practice assessment:
-`docs/qa/context-compaction-2026-11-30.md`.
+distinguishable from zero. L1 is quality-preserving, not a 50% mechanism.
+
+`docs/qa/l2-validation-2026-11-30.md`: the lean L2 runner on the same 5 tasks ×
+2 repeats accepted **10/10** pairs and measured **4,112,300 → 731,253 tokens
+(−82.2%)**, per-step **65,275 → 9,622 (−85.3%)**, pair bootstrap 95% CI
+**[−86.4%, −74.8%]**. The lean surface is measured at 6,239 tokens (`bash` +
+`read`) versus 69,521 for the default isolated tool surface; ADR-0014 makes L2
+the >50% path. Attribution: `docs/qa/rca-real-token-2026-11-30.md`; practice
+assessment: `docs/qa/context-compaction-2026-11-30.md`.

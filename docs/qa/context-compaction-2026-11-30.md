@@ -96,9 +96,11 @@ used.
 - The L2 eval compares total tokens against the same bare harness on the same
   prepared repositories and hidden tests. The result is reported only if the
   quality gate passes.
-- First validated L2 pair: `occupancy-zero`, 70,702 vs 318,078 tokens
-  (**−77.8%**), public + hidden green, tests unchanged. The full run is the
-  gate; a single pair is not a claim.
+- L2 result: **10/10 accepted**, total **4,112,300 → 731,253 (−82.2%)**,
+  per-step 65,275 → 9,622 (−85.3%), pair bootstrap 95% CI
+  **[−86.4%, −74.8%]**. Every pair is above 50%; the worst is −63.0%. The
+  tested tasks do not need MCP or skills, so dropping them did not regress
+  quality on this set.
 
 ## The honest caveat
 

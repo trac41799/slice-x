@@ -75,10 +75,12 @@ by the global `sqz` plugin; re-run pending), and 52.0% fewer working-set tokens
 (diagnostic). The real-repo gate (5 regressions in `optcompact`) kept acceptance
 in every completed run; the isolated 15-pair run measured **15/15 quality,
 −7.3% total, −3.6% per step, CI spanning zero**. L1 is quality-preserving, not a
-50% mechanism. The >50% target is pursued by the **L2 lean runner** in
+50% mechanism. The >50% target is met by the **L2 lean runner** in
 `packages/agent`: an isolated config with a small tool surface, bounded chunks,
-and state on disk. Its result is reported separately against the same bare
-harness and hidden tests.
+and state on disk. On the same 5 tasks × 2 repeats it measured **10/10 accepted,
+4,112,300 → 731,253 tokens (−82.2%)**, per-step 65,275 → 9,622 (−85.3%), pair
+bootstrap 95% CI **[−86.4%, −74.8%]**. Its result uses the same bare harness and
+hidden tests (`docs/qa/l2-validation-2026-11-30.md`).
 [docs/11-conformance.md](docs/11-conformance.md) states the level.
 
 The X-plane primitives for a future L2 harness are in place:

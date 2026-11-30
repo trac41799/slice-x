@@ -27,6 +27,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - New `packages/agent` L2 runner: isolated lean config (`bash`, `read`, `write`,
   `edit`; no MCP, skills, or plugins), bounded chunks, state/diff on disk, total
   tokens summed over every model call. ADR-0014 makes this the >50% path.
+- L2 real-repo validation: **10/10 accepted**, **4,112,300 → 731,253 tokens
+  (−82.2%)**, per-step 65,275 → 9,622 (−85.3%), pair bootstrap 95% CI
+  [−86.4%, −74.8%] (`docs/qa/l2-validation-2026-11-30.md`).
 - `docs/qa/context-compaction-2026-11-30.md`: measured assessment of the six
   viral compaction practices.
 

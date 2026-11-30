@@ -61,3 +61,12 @@ several actions the fixed surface is amortized to roughly 8–10K per action.
   a recap model is added only if the quality gate shows lost detail.
 - The L1 adapter remains the quality-preserving plugin. L2 is the lever that can
   move the dominant cost.
+
+## Addendum — measured result (2026-11-30)
+
+The 5-task × 2-repeat real-repo run accepted **10/10** L2 pairs and measured
+**4,112,300 → 731,253 tokens (−82.2%)**, per-step **65,275 → 9,622 (−85.3%)**,
+pair bootstrap 95% CI **[−86.4%, −74.8%]**. Every pair is above 50%; the worst
+is −63.0%. The gain is the lean surface: L2 takes 76 model steps versus bare 63,
+but each step costs 9,622 tokens instead of 65,275. Full table:
+`docs/qa/l2-validation-2026-11-30.md`.

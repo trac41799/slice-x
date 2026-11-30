@@ -25,6 +25,7 @@ Read in order. Each doc is normative unless marked otherwise.
 | [qa/pilot-2026-11-30](qa/pilot-2026-11-30.md) | What did the paired pilot measure? |
 | [qa/real-validation-2026-11-30](qa/real-validation-2026-11-30.md) | Does the adapter degrade real-repo tasks? |
 | [qa/rca-real-token-2026-11-30](qa/rca-real-token-2026-11-30.md) | Why did the real run show +4.4%, and what do we change? |
+| [qa/l2-validation-2026-11-30](qa/l2-validation-2026-11-30.md) | Does the L2 runner cut >50% with zero quality regression? |
 | [qa/context-compaction-2026-11-30](qa/context-compaction-2026-11-30.md) | Are the six compaction practices real or viral? |
 | [qa/spec-review-2026-11-30](qa/spec-review-2026-11-30.md) | What did the critic find, and how was it resolved? |
 | [qa/terminal-bench](qa/terminal-bench.md) | What happened when Terminal-Bench 4.0 was attempted? |
