@@ -35,5 +35,6 @@ Read in order. Each doc is normative unless marked otherwise.
 | [qa/distribution-2026-11-30](qa/distribution-2026-11-30.md) | Which harnesses actually expose a tool-output hook, and what was verified live? |
 | [qa/toon-2026-11-30](qa/toon-2026-11-30.md) | Does TOON actually reduce MCP payloads, and where does it lose? |
 | [qa/terminal-bench](qa/terminal-bench.md) | What happened when Terminal-Bench 4.0 was attempted? |
+| [qa/rerun-2026-12-01](qa/rerun-2026-12-01.md) | What did the fresh L2, MCP, floor, and TB 4.0 reruns measure? |
 
 Decisions: [adr/](adr/).

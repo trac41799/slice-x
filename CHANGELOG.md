@@ -37,6 +37,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   requires TOON to be smaller. The original JSON is stored as a `.json`
   artifact and `format: "toon"` is recorded. Measured: -57.3% on uniform rows,
   +19.4% on synthetic nested schemas (`docs/qa/toon-2026-11-30.md`).
+- `scripts/tb-summary.mjs` (`npm run tb:summary`): reads Harbor job directories
+  and reports reward, tokens, cache, time, and exceptions per trial.
+
+### Measured
+
+- 2026-12-01 fresh rerun: L2 8 pairs, **2,607,266 → 704,151 (-73.0%)**, 8/8
+  quality, per-step -81.0%; MCP browser 40,034 → 22,120 (-44.7%), both
+  accepted, no-proxy control fails; already-lean floor -13.0% total with one
+  task at +68.6%. See `docs/qa/rerun-2026-12-01.md`.
+- Terminal-Bench 4.0 attempt: 0 of 3 attempted tasks solved, no score. The one
+  paired task had identical quality (27/36 tests) and a longer slice-x
+  trajectory. See `docs/qa/terminal-bench.md`.
 
 ## [0.3.0] - 2026-11-30
 

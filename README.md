@@ -79,7 +79,9 @@ in every completed run; the isolated 15-pair run measured **15/15 quality,
 `packages/agent`: an isolated config with a small tool surface, bounded chunks,
 and state on disk. On the same 5 tasks × 2 repeats it measured **10/10 accepted,
 4,112,300 → 731,253 tokens (−82.2%)**, per-step 65,275 → 9,622 (−85.3%), pair
-bootstrap 95% CI **[−86.4%, −74.8%]**. Its result uses the same bare harness and
+bootstrap 95% CI **[−86.4%, −74.8%]**. A fresh 8-pair rerun on 2026-12-01
+measured **2,607,266 → 704,151 (−73.0%)**, **8/8 quality**, **−81.0% per step**
+(`docs/qa/rerun-2026-12-01.md`). Its result uses the same bare harness and
 hidden tests (`docs/qa/l2-validation-2026-11-30.md`). On a second harness (a
 direct OpenRouter loop) and three holdout tasks including a skill-dependent one,
 L2 measured **203,195 → 29,925 (−85.3%), 3/3 accepted**; the skill task requires
@@ -87,11 +89,16 @@ the conditional on-demand skill proxy, and fails without it
 (`docs/qa/l2-holdout-2026-11-30.md`).
 
 The redesigned MCP browser holdout (compact results + browser recipe) cuts
-**86.8%** (82,805 → 10,914) with quality passing. Against an already-lean 4-tool bare the floor is
-**8.5–47.3%** across four runs (retention 14.5–20.4%). The >50% claim is
-therefore **surface-dependent, not universal** (`docs/qa/l2-mcp-2026-11-30.md`). The `/slicex-stats` command and `npm run stats`
-show per-session tool-boundary savings; the plugin must be installed globally
-(`docs/13-monitoring.md`).
+**44.7–86.8%** across two draws (40,034 → 22,120 in the fresh draw), with quality
+passing and the no-proxy control failing; the old 86.8% was a favorable draw,
+not a stable number. Against an already-lean 4-tool bare the floor is
+**3.4–47.3%** (the fresh rerun was −13.0% total; one task regressed +68.6%). The
+>50% claim is therefore **surface-dependent, not universal**
+(`docs/qa/l2-mcp-2026-11-30.md`). A Terminal-Bench 4.0 attempt on 2026-12-01
+solved **0 of 3 attempted tasks** and produced no score; the one paired task had
+identical quality and a longer slice-x trajectory (`docs/qa/terminal-bench.md`).
+The `/slicex-stats` command and `npm run stats` show per-session tool-boundary
+savings; the plugin must be installed globally (`docs/13-monitoring.md`).
 [docs/11-conformance.md](docs/11-conformance.md) states the level.
 
 The X-plane primitives for a future L2 harness are in place:
