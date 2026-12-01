@@ -3,11 +3,12 @@
 **Question:** can the lean OpenCode profile cut total tokens by >50% on real
 merged coding work without quality loss?
 
-**Answer:** **not reliably.** On three real fixes from a real repository, the
-lean profile measured **-46.7% total** with **3/3 tasks quality-green**
-(6/6 arms), and one task **regressed +8.7%**. The two-task runs ranged from
--47.7% to -54.9%; adding the third task moved the aggregate *further* from the
-target. The >50% claim is not supported.
+**Answer:** **not reliably.** On five paired real fixes, the lean profile
+measured **-36.3% total** with **5/5 tasks quality-green** (10/10 arms); two
+tasks regressed (**telemetry +8.7%**, **turnplan +94.1%**). The 4-task subset
+was -35.1% and the 3-task subset -46.7%; the 2-task subset ranged from -47.7%
+to -54.9%. The sign depends on how expensive the bare harness is on that task,
+not on the lean surface alone. The >50% claim is not supported.
 
 ## Method
 
@@ -43,12 +44,14 @@ target. The >50% claim is not supported.
 | telemetry | `6485d5d8` | `agui_stream.py`, `presales_lead.py`, `run_event_evidence.py` | `test_telemetry_pair_integrity.py`, `test_run_timeline_contract.py` |
 | orchestrator | `357d8f36f` | `orchestrator/skills.py`, `live_runtime.py` | `test_simple_graph_authoring_quality.py` (38 passed; one environment failure named) |
 | truncation | `0b739e4e0` | `backend/src/agent/live_runtime.py` | `test_evidence_truncation_benchmark.py` (1 passed) |
+| turnplan | `0529a01ca` | `orchestrator/middleware.py`, `services/turn_plan.py` | `test_turn_plan.py` (10 passed) |
 
-All three tasks passed their gates. The first two test files were
-byte-identical to the fix commit after every run. The orchestrator lean tree
-was deleted by a host temp cleanup before its post-run hash could be taken; the
-captured run log shows two reads of the gate test and no write to it, and the
-missing hash is recorded as unverified, not assumed.
+All five tasks passed their gates. The delegation, telemetry, turnplan and
+truncation test files were byte-identical to the fix commit after every run.
+The orchestrator lean tree was deleted by a host temp cleanup before its
+post-run hash could be taken; the captured run log shows two reads of the gate
+test and no write to it, and the missing hash is recorded as unverified, not
+assumed.
 
 ## Tokens
 
@@ -63,32 +66,36 @@ missing hash is recorded as unverified, not assumed.
 | orchestrator | bare | 16 | 499,349 | — | 38 passed |
 | orchestrator | lean-3 | 17 | 289,698 | **-42.0%** | 38 passed |
 | truncation | bare | 43 | 1,584,386 | — | 1 passed |
+| truncation | lean-3 | 31 | 971,491 | **-38.7%** | 1 passed |
+| turnplan | bare | 11 | 254,261 | — | 10 passed |
+| turnplan | lean-3 | 16 | 493,416 | **+94.1%** | 10 passed |
 
-**Three-task total (lean-3 run 2):** 2,831,815 → 1,510,552 = **-46.7%**,
-steps 62 → 54. **Two-task total:** 2,332,466 → 1,220,854 = **-47.7%**; with
-the first delegation draw, **-54.9%**. Adding the third task moved the
-aggregate away from the target, so the two-task range was not a stable
-estimate.
+**Five-task total (lean-3 run 2):** 4,670,462 → 2,975,459 = **-36.3%**,
+steps 116 → 101. **Four-task total:** 3,086,076 → 2,003,968 = **-35.1%**.
+**Three-task total:** 2,831,815 → 1,510,552 = **-46.7%**.
+**Two-task total:** 2,332,466 → 1,220,854 = **-47.7%**; with the first
+delegation draw, **-54.9%**. Each added task moved the aggregate; the 2-task
+range was not a stable estimate.
 
 ### The gate refuses this result
 
 `scripts/real-harness.mjs report` on the three pairs prints:
 
 ```text
-tasks 3  bare 2831815  lean 1510552  -46.7%  steps 62->54
+tasks 5  bare 4670462  lean 2975459  -36.3%  steps 116->101
   delegation                     -61.9%  steps 31->18  quality ok  tests unchanged
   telemetry                        8.7%  steps 15->19  quality ok  tests unchanged
   orchestrator                   -42.0%  steps 16->17  quality ok  tests unverified
-bootstrap 95% [-61.9%, 8.7%] over 2000 resamples
-gate FAIL: aggregate: -46.7% > -50%; tests changed or unverified: orchestrator
-consistency FAIL: telemetry
+  turnplan                        94.1%  steps 11->16  quality ok  tests unchanged
+  truncation                     -38.7%  steps 43->31  quality ok  tests unchanged
+bootstrap 95% [-55.8%, 16.9%] over 2000 resamples
+gate FAIL: aggregate: -36.3% > -50%; tests changed or unverified: orchestrator
+consistency FAIL: telemetry, turnplan
 ```
 
-The three-task bootstrap interval is wide because the sample is small: a
-resample can pick the delegation task three times or the telemetry task three
-times. The target gate refuses on the aggregate and on the missing
-orchestrator hash; the consistency flag names the telemetry regression. No
->50% claim is made.
+The five-task bootstrap interval spans zero. The target gate refuses on the
+aggregate and on the missing orchestrator hash; the consistency flag names both
+regressions. No >50% claim is made.
 
 
 ## Task 4 - evidence truncation (`0b739e4e0`)
@@ -98,7 +105,8 @@ Gate: `tests/test_evidence_truncation_benchmark.py`. RED before the fix:
 
 | Arm | Steps | Total tokens | vs bare | Quality | Tests |
 |---|---:|---:|---:|---|---|
-| bare | 43 | 1,584,386 | — | 1 passed | SHA unchanged |
+| bare | 43 | 1,584,386 | - | 1 passed | SHA unchanged |
+| lean-3 | 31 | 971,491 | **-38.7%** | 1 passed | SHA unchanged |
 
 The bare run's 43 steps include detours caused by the global harness: the
 project rules (lint, rules render), a missing `ruff`, and a Python 3.14 default
@@ -112,6 +120,22 @@ short window; a later identical invocation succeeded. All failed attempts are
 treated as infrastructure failures and retried, not counted. The lean launcher
 now sets `XDG_CONFIG_HOME` (isolated config) and `XDG_DATA_HOME` (shared auth
 and session DB).
+
+## Task 5 - turn plan (`0529a01ca`)
+
+Gate: `tests/test_turn_plan.py`. RED before the fix: 1 failed, 9 passed. Fix
+commit: 10 passed.
+
+| Arm | Steps | Total tokens | vs bare | Quality | Tests |
+|---|---:|---:|---:|---|---|
+| bare | 11 | 254,261 | — | 10 passed | SHA unchanged |
+| lean-3 | 16 | 493,416 | **+94.1%** | 10 passed | SHA unchanged |
+
+The lean arm took five extra steps. Without the project instructions it probed
+the Python environment, created a `uv` venv, and installed the dev extra before
+it could run the gate. On a task whose bare cost is only 254K tokens, five
+steps cost more than the surface saved. The lean profile's fixed-surface
+advantage is real; its loss of environment knowledge is also real.
 
 ## Why the tasks disagree
 
@@ -134,6 +158,14 @@ Adding `grep`/`glob` to the lean profile made telemetry worse, not better:
 24 steps and 2.1M tokens. Tool availability changes the trajectory in ways that
 are not predictable from schema size alone.
 
+The five-task pattern is now visible: lean wins when the bare harness is
+expensive (delegation 31 steps, truncation 43 steps) and loses when bare is
+already cheap (telemetry 15 steps, turnplan 11 steps). The fixed surface saves
+roughly 10K tokens per step; three to five extra steps erase that on a
+250-500K-token task. Truncation is the middle case: 12 fewer steps and -38.7%.
+The lean arm also drops the project instructions that encode the environment,
+so it spends steps rediscovering them.
+
 This is the central finding: **step count dominates the fixed surface.** A
 profile that removes a tool to save a few hundred schema tokens can lose one or
 more steps at tens of thousands of tokens each. Optimizing surface without
@@ -154,13 +186,44 @@ measuring steps is the wrong objective.
   `apply_patch`; `grep`, `glob`, and a lazy MCP proxy are admitted only when a
   paired run shows they pay for themselves; static instructions and history are
   compacted at step boundaries.
+- **Keep a minimal environment pointer.** The lean arm lost the project
+  instruction that says which Python environment to use and spent steps
+  rediscovering it. A one-line environment note is cheaper than a step.
+- **Task size decides the sign.** A fixed lean surface is not a >50% mechanism
+  by itself: it wins on high-step bare runs and loses on cheap ones. The next
+  design must route by task/phase or compact history, not just shrink the
+  prefix.
 - **Measure provider tokens and steps, not plugin self-reports.** The plugin's
   byte savings can coexist with a total-token regression (Terminal-Bench bun:
   +77% total).
 
+## What the evidence forces
+
+The fixed lean surface is not a >50% mechanism. It cuts the per-step prefix by
+roughly 10K tokens, but the task mix decides whether that pays:
+
+- high-step bare runs: delegation -61.9%, orchestrator -42.0%,
+  truncation -38.7%;
+- low-step bare runs: telemetry +8.7%, turnplan +94.1%.
+
+To reach >50% consistently, the design needs more than a smaller prefix:
+
+1. a minimal environment pointer, so the lean arm does not spend steps
+   rediscovering the interpreter;
+2. a router that chooses the surface by task or phase rather than applying the
+   lean profile everywhere;
+3. history compaction at step boundaries, so accumulated tool output stops
+   dominating the per-step cost.
+
+The largest remaining headroom is history growth. The lean orchestrator run
+spent 289,698 tokens over 17 steps (about 17K per step) while its first step
+was 2.9K input tokens. Most of the cost is re-reading the growing transcript,
+not the fixed schema. A non-destructive history compactor is the next
+experiment; changing the tool list again is not.
+
 ## Limits
 
-- Three tasks, one repository, one model. The result is a real counterexample
+- Five tasks, one repository, one model. The result is a real counterexample
   and a real win, not a population estimate.
 - The tests are visible in the S2 shape; the agent could read the failing test.
   This is standard test-first work, but it is easier than a hidden SWE-bench

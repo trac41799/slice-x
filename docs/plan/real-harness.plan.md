@@ -83,9 +83,12 @@ python -m pytest <gate tests> -q --deselect <named environment failure>
 - T5 complete: `357d8f36f` bare 499,349/16, lean 289,698/17 (-42.0%), 38 passed;
   the lean post-run hash was lost to a host temp cleanup and is recorded as
   unverified.
-- T6 running: `0b739e4e0` (RED 1 failed, green 1 passed) and `0529a01ca`
-  (RED 1 failed 9 passed, green 10 passed) prepared; paired runs started
-  2026-12-01.
+- T6 complete: `0b739e4e0` bare 1,584,386/43, lean 971,491/31 (-38.7%), 1
+  passed, both hashes unchanged; `0529a01ca` bare 254,261/11, lean 493,416/16
+  (+94.1%), 10 passed, both hashes unchanged.
+- T7 complete for five pairs: aggregate -36.3%, bootstrap 95% [-55.8%, +16.9%].
 - T8-T11 not started.
-- Claim status: **FAIL** (3-task aggregate -46.7%, telemetry regression,
-  orchestrator hash unverified).
+- Claim status: **FAIL** (5-task aggregate -36.3%, two regressions,
+  orchestrator hash unverified). The fixed lean surface is not a >50%
+  mechanism; the next experiment is the task/phase router plus step-boundary
+  history compaction.

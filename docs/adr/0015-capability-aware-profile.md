@@ -63,6 +63,22 @@ term (step count) was unmeasured and uncontrolled.
   surface for execution. It ships only if the paired aggregate improves
   without a quality loss.
 
+## Addendum - the fixed surface is not sufficient (2026-12-01)
+
+Five paired tasks changed the conclusion from "the profile can regress" to "the
+profile's sign depends on the bare cost of the task". The lean arm won on
+delegation (-61.9%), orchestrator (-42.0%) and truncation (-38.7%) and lost on
+telemetry (+8.7%) and turnplan (+94.1%); the five-task aggregate was -36.3%.
+The lean prefix is roughly 10K tokens cheaper per step, but three to five extra
+steps erase that on a 250-500K-token task, and removing project instructions
+costs steps when the task needs environment knowledge.
+
+Decision 1 still holds: keep the tool floor and measure additions. What does
+not hold is the implication that a fixed lean surface reaches >50% on its own.
+The next experiment is a task/phase router plus step-boundary history
+compaction, with the same paired gate. The tool list is no longer the main
+lever.
+
 ## Alternatives rejected
 
 - **Three-tool minimalism (`bash`, `read`, `apply_patch`).** It won big on one

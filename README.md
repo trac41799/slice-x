@@ -96,11 +96,12 @@ The redesigned MCP browser holdout (compact results + browser recipe) cuts
 passing and the no-proxy control failing; the old 86.8% was a favorable draw,
 not a stable number. Against an already-lean 4-tool bare the floor is
 **3.4-47.3%** (the fresh rerun was -13.0% total; one task regressed +68.6%). On
-**three real merged fixes** from a real repository, the lean profile measured
-**-46.7% total with 3/3 tasks quality-green**, but one task regressed **+8.7%**
-and the result is below the target: the surface fell, while step count decided
-the sign. The >50% claim is therefore **surface- and step-dependent, not
-verified** (`docs/qa/real-harness-2026-12-01.md`). A Terminal-Bench 4.0 attempt on
+**five real merged fixes** from a real repository, the lean profile measured
+**-36.3% total with 5/5 tasks quality-green**, but two tasks regressed
+(**+8.7%**, **+94.1%**) and the bootstrap interval spans zero
+(**[-55.8%, +16.9%]**). The >50% claim is therefore **not verified**: the
+fixed lean surface wins when the bare harness is expensive and loses when it is
+already cheap (`docs/qa/real-harness-2026-12-01.md`). A Terminal-Bench 4.0 attempt on
 2026-12-01 solved **0 of 3 attempted tasks** and produced no score; the one
 paired task had identical quality and a longer slice-x trajectory
 (`docs/qa/terminal-bench.md`). The `/slicex-stats` command and `npm run stats`

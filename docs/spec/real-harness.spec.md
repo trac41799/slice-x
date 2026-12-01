@@ -8,11 +8,12 @@ profile), ADR-0016 (real-harness protocol and claim gate)
 ## Problem
 
 The repository claims large token reductions, but the supporting runs are
-mostly self-authored fixtures or harness replacements. The first real-repository
-test (two merged fixes, `docs/qa/real-harness-2026-12-01.md`) produced
-**-47.7% to -54.9% total with 4/4 quality and one task at +8.7%**. The >50%
-target is therefore unverified: the current lean profile optimizes the fixed
-per-step surface while step count, which dominates total cost, is uncontrolled.
+mostly self-authored fixtures or harness replacements. The real-repository test
+(five merged fixes, `docs/qa/real-harness-2026-12-01.md`) produced
+**-36.3% total with 5/5 quality, two task regressions (+8.7%, +94.1%) and a
+bootstrap interval of [-55.8%, +16.9%]**. The >50% target is therefore
+unverified: the current lean profile optimizes the fixed per-step surface while
+step count, which dominates total cost, is uncontrolled.
 
 A second problem is measurement. Several earlier numbers were computed from
 different token classes, different task shapes, or favorable draws. The project
@@ -130,11 +131,13 @@ profile's tool list.
 | delegation `3ea4fa91` | 1,861,324 / 31 steps | 708,611 / 18 | -61.9% | 94 passed |
 | telemetry `6485d5d8` | 471,142 / 15 | 512,243 / 19 | +8.7% | 19 passed |
 | orchestrator `357d8f36f` | 499,349 / 16 | 289,698 / 17 | -42.0% | 38 passed |
-| aggregate (3 tasks) | 2,831,815 | 1,510,552 | **-46.7%** | 3/3 |
+| turnplan `0529a01ca` | 254,261 / 11 | 493,416 / 16 | +94.1% | 10 passed |
+| truncation `0b739e4e0` | 1,584,386 / 43 | 971,491 / 31 | -38.7% | 1 passed |
+| aggregate (5 tasks) | 4,670,462 | 2,975,459 | **-36.3%** | 5/5 |
 
-The gate result is **FAIL**: the aggregate is above -50%, telemetry regressed,
+The gate result is **FAIL**: the aggregate is above -50%, two tasks regressed,
 and the orchestrator post-run hash is unverified after a host temp cleanup. No
-claim is made. Two further tasks are in progress.
+claim is made. The bootstrap interval over five tasks is [-55.8%, +16.9%].
 
 ## Open questions
 
