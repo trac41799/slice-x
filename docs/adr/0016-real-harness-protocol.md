@@ -52,6 +52,10 @@ sample, quality, and hash conditions are unchanged.
 
 - The current two-task result is a FAIL: sample below 3, aggregate above -50%,
   and one regression. No >50% claim is permitted.
+- **Claim scope.** The mechanical gate is a *pilot* gate. A public >50% claim
+  additionally requires the smoke sample in `docs/05-quality-gates.md` (30
+  paired tasks), or it must be labelled "pilot" and carry its bootstrap
+  interval. This ADR does not lower the release tier.
 - Losses stay in the QA record. Re-rolling a losing task until it wins is not a
   valid result; adding a new task is.
 - The protocol measures the profile the user runs, not an isolated plugin

@@ -33,10 +33,12 @@ term (step count) was unmeasured and uncontrolled.
 
 ## Decision
 
-1. **The lean profile is capability-aware.** It keeps `bash`, `read`,
-   `apply_patch`, `grep`, and `glob`. A tool is never removed only because its
-   schema is large; it is removed only when a measured run shows it does not
-   pay for itself.
+1. **The lean profile is capability-aware.** The floor is `bash`, `read`, and
+   `apply_patch`. Additional tools (`grep`, `glob`, a lazy MCP proxy) are
+   admitted by paired measurement: a tool is kept when it pays for itself, and
+   it is never removed only because its schema is large. The exact tool map is
+   recorded with every run; the current measured variant is the three-tool
+   floor.
 2. **Surfaces that do not buy steps are removed.** Direct MCP servers, the
    skill catalogue, project `.opencode`, and project `AGENTS.md` are excluded
    from the lean arm. The information they carry remains available through

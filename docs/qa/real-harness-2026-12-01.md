@@ -142,6 +142,10 @@ measuring steps is the wrong objective.
 - The bare arm includes the global `slice-x` plugin; the lean arms do not. The
   comparison is “real user harness” vs “lean profile”, which is the practical
   question, not an isolated plugin effect.
+- The bare arm's global secret guard redacted short identifiers inside tool
+  output (`lambda`, `api_key`, `return`). That can force re-reads and inflate
+  bare steps. It is part of the user's real harness, so it stays; the result is
+  the harness as configured, not a clean plugin effect.
 - Three lean runs; two delegation draws show the trajectory variance
   (579,839 vs 708,611).
 - The host deleted the temp task trees and logs around 09:53 during the

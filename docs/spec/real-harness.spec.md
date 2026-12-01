@@ -90,7 +90,9 @@ A missing post-run hash is a failure, not a pass; the report marks the task
 They do not erase an aggregate PASS, but a claim MUST name them, and a
 "uniform" claim requires `regressionFree` as well. Any missing target condition
 is `FAIL` with named reasons. The gate is the only permitted source of a >50%
-claim.
+claim. This is the pilot gate; a public claim still needs the smoke sample in
+`docs/05-quality-gates.md` (30 paired tasks) or an explicit "pilot" label with
+its bootstrap interval.
 
 ### R6 - Capability-aware lean profile
 
