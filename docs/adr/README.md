@@ -17,5 +17,8 @@ One decision per record. Accepted ADRs are immutable; supersede with a new numbe
 | [0011](0011-opencode-tool-boundary.md) | OpenCode reduces at the tool boundary, not by rewriting history | Accepted |
 | [0012](0012-baseline-adjusted-occupancy.md) | Occupancy is measured over the working set, not the fixed harness cost | Accepted |
 | [0013](0013-total-tokens-and-l1.md) | Total tokens are primary; OpenCode is an L1 adapter | Accepted |
+| [0014](0014-l2-lean-runner.md) | L2 is a separate lean runner for the >50% target | Accepted |
+| [0015](0015-capability-aware-profile.md) | Keep step-saving tools; optimize total tokens subject to quality | Accepted |
+| [0016](0016-real-harness-protocol.md) | S2 paired protocol and a mechanical >50% claim gate | Accepted |
 
 Format: [MADR](https://adr.github.io/madr/) adapted.

@@ -21,7 +21,10 @@ Read in order. Each doc is normative unless marked otherwise.
 | [14-distribution](14-distribution.md) | How do I install this in OpenCode, Codex, Claude Code, Antigravity, or Pi? |
 | [spec/runtime.spec](spec/runtime.spec.md) | What behavior is agreed for v0.2? |
 | [spec/x-plane.spec](spec/x-plane.spec.md) | Tool surface, Code Mode, router, and total-token budgets |
+| [spec/real-harness.spec](spec/real-harness.spec.md) | How is >50% on real merged work defined and gated? |
+| [spec/real-harness.acceptance](spec/real-harness.acceptance.md) | Which examples must hold for the benchmark? |
 | [plan/runtime-plan](plan/runtime-plan.md) | Which tickets implement it, and how is each verified? |
+| [plan/real-harness.plan](plan/real-harness.plan.md) | Which tickets verify the real-harness target, and in what order? |
 | [integrations/optcompact](integrations/optcompact.md) | How does the compaction scheduler plug in? |
 | [integrations/opencode](integrations/opencode.md) | How does the OpenCode adapter work, and what does it not do? |
 | [qa/pilot-2026-11-30](qa/pilot-2026-11-30.md) | What did the paired pilot measure? |

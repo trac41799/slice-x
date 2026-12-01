@@ -1,0 +1,121 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  parseStepTokens,
+  compareArm,
+  aggregate,
+  bootstrapPercent,
+  gate,
+  hashFiles,
+  verifyHashes,
+} from "../src/real-harness.js";
+
+function finish(tokens) {
+  return JSON.stringify({ type: "step_finish", part: { tokens } });
+}
+
+function log(tokensList) {
+  return [
+    JSON.stringify({ type: "step_start" }),
+    ...tokensList.map(finish),
+    JSON.stringify({ type: "text", part: { text: "done" } }),
+  ].join("\n");
+}
+
+test("parseStepTokens sums every step and every provider token class", () => {
+  const input = log([
+    { input: 100, output: 10, reasoning: 5, cache: { read: 1000, write: 20 } },
+    { input: 50, output: 7, reasoning: 3, cache: { read: 2000, write: 0 } },
+  ]);
+  const metrics = parseStepTokens(input);
+  assert.equal(metrics.steps, 2);
+  assert.equal(metrics.input, 150);
+  assert.equal(metrics.cacheRead, 3000);
+  assert.equal(metrics.cacheWrite, 20);
+  assert.equal(metrics.output, 17);
+  assert.equal(metrics.reasoning, 8);
+  assert.equal(metrics.total, 3195);
+});
+
+test("parseStepTokens ignores malformed lines and tolerates utf16 BOM", () => {
+  const input = "\uFEFF" + log([{ input: 10, output: 1, cache: { read: 0, write: 0 } }]) + "\nnot json\n";
+  const metrics = parseStepTokens(input);
+  assert.equal(metrics.steps, 1);
+  assert.equal(metrics.total, 11);
+});
+
+test("compareArm reports percent and step delta against bare", () => {
+  const bare = parseStepTokens(log([{ input: 1000, output: 100 }]));
+  const lean = parseStepTokens(log([{ input: 100, output: 10 }, { input: 100, output: 10 }]));
+  const row = compareArm(bare, lean);
+  assert.equal(row.bareTotal, 1100);
+  assert.equal(row.leanTotal, 220);
+  assert.equal(row.stepDelta, 1);
+  assert.equal(row.percent, -80);
+});
+
+test("aggregate sums tasks and flags regressions and quality failures", () => {
+  const pairs = [
+    { task: "win", bare: { total: 1000, steps: 10 }, lean: { total: 100, steps: 5 }, qualityOk: true, testsUnchanged: true },
+    { task: "loss", bare: { total: 1000, steps: 10 }, lean: { total: 1200, steps: 12 }, qualityOk: true, testsUnchanged: true },
+    { task: "broken", bare: { total: 1000, steps: 10 }, lean: { total: 100, steps: 5 }, qualityOk: false, testsUnchanged: true },
+  ];
+  const result = aggregate(pairs);
+  assert.equal(result.tasks, 3);
+  assert.equal(result.bareTotal, 3000);
+  assert.equal(result.leanTotal, 1400);
+  assert.equal(result.percent, -53.333333333333336);
+  assert.deepEqual(result.regressions, ["loss"]);
+  assert.deepEqual(result.qualityFailures, ["broken"]);
+  assert.deepEqual(result.dirtyTests, []);
+});
+
+test("bootstrapPercent is seeded, paired, and brackets the point estimate", () => {
+  const pairs = [
+    { bare: { total: 1000 }, lean: { total: 100 } },
+    { bare: { total: 1000 }, lean: { total: 900 } },
+    { bare: { total: 1000 }, lean: { total: 300 } },
+  ];
+  const a = bootstrapPercent(pairs, { resamples: 400, seed: 7 });
+  const b = bootstrapPercent(pairs, { resamples: 400, seed: 7 });
+  assert.deepEqual(a, b);
+  assert.ok(a.lo <= a.point + 1e-9);
+  assert.ok(a.point <= a.hi + 1e-9);
+  assert.ok(a.lo >= -100);
+});
+
+test("gate requires at least 50% aggregate, no regressions, no quality failures", () => {
+  const ok = {
+    percent: -55,
+    tasks: 3,
+    regressions: [],
+    qualityFailures: [],
+    dirtyTests: [],
+  };
+  assert.equal(gate(ok).verified, true);
+  assert.equal(gate({ ...ok, percent: -49.9 }).verified, false);
+  assert.equal(gate({ ...ok, regressions: ["t"] }).verified, false);
+  assert.equal(gate({ ...ok, qualityFailures: ["t"] }).verified, false);
+  assert.equal(gate({ ...ok, dirtyTests: ["t"] }).verified, false);
+  assert.equal(gate({ ...ok, tasks: 0 }).verified, false);
+});
+
+test("hashFiles and verifyHashes compare test files byte for byte", () => {
+  const root = mkdtempSync(join(tmpdir(), "slicex-hash-"));
+  const ref = mkdtempSync(join(tmpdir(), "slicex-ref-"));
+  mkdirSync(join(root, "tests"), { recursive: true });
+  mkdirSync(join(ref, "tests"), { recursive: true });
+  writeFileSync(join(root, "tests", "a.py"), "assert True\n");
+  writeFileSync(join(ref, "tests", "a.py"), "assert True\n");
+  writeFileSync(join(ref, "tests", "b.py"), "assert False\n");
+
+  const before = hashFiles(ref, ["tests/a.py"]);
+  assert.equal(verifyHashes(root, ["tests/a.py"], before), true);
+
+  writeFileSync(join(root, "tests", "a.py"), "assert False\n");
+  assert.equal(verifyHashes(root, ["tests/a.py"], before), false);
+  assert.deepEqual(Object.keys(hashFiles(root, ["tests/a.py"])), ["tests/a.py"]);
+});
