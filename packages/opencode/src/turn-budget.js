@@ -33,7 +33,6 @@ export const TURN_BUDGET_DEFAULTS = Object.freeze({
   mediaTokens: 1200,
   textTokens: 600,
   reasoningTokens: 300,
-  duplicateLookback: 12,
 });
 
 const FAILURE = new RegExp(
