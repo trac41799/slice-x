@@ -109,6 +109,18 @@ show per-session tool-boundary savings; the plugin must be installed globally
 (`docs/13-monitoring.md`).
 [docs/11-conformance.md](docs/11-conformance.md) states the level.
 
+The next mechanism is a **hard per-turn input budget** at the OpenCode message
+boundary, with deterministic compaction, pinned failure frames, handles and a
+closed loop. The primary design point is 16K input tokens per step; the
+arithmetic case for -50% is in
+[docs/analysis/per-turn-budget.md](docs/analysis/per-turn-budget.md), and the
+contract is in [docs/spec/per-turn-budget.spec.md](docs/spec/per-turn-budget.spec.md).
+A single-task probe on the truncation fix measured **264,327 vs 971,491 tokens
+on the same lean surface (-72.8%)**, **25 vs 31 steps**, **1 passed**, test SHA
+unchanged, and **0 of 25 steps over 16K**. This is one task, not the five-task
+gate; no aggregate -50% claim is made
+(`docs/qa/per-turn-budget-truncation-2026-12-01.md`).
+
 The X-plane primitives for a future L2 harness are in place:
 `ToolSurface`, `CodeMode`, `ContextRouter`, and `assessCapabilities`. Their
 surface-budget check shows the measured 16K tool schemas and 17K system prefix

@@ -1,7 +1,14 @@
+import { createHash } from "node:crypto";
 import { appendFileSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DEFAULT_POLICY, SliceXRuntime, assessCapabilities, estimateTokens } from "@slice-x/runtime";
 import { artifactDirFor, compactionContext, reduceToolOutput } from "./reduce.js";
+import {
+  applySystemBudget,
+  applyTurnBudget,
+  createTurnBudgetState,
+  readTurnBudgetOptions,
+} from "./turn-budget.js";
 
 export const CAPABILITIES = assessCapabilities({ resultReduction: true });
 
@@ -45,6 +52,7 @@ export const SliceXPlugin = async (ctx, options = {}) => {
   seen.add(directory);
 
   const policy = options.policy ?? DEFAULT_POLICY;
+  const turnBudget = { ...readTurnBudgetOptions(), ...(options.turnBudget ?? {}) };
   const dataDir = process.env.SLICE_X_HOME
     ? resolve(process.env.SLICE_X_HOME)
     : join(directory, ".slicex");
@@ -66,6 +74,10 @@ export const SliceXPlugin = async (ctx, options = {}) => {
           windowTokens: model?.limit?.context ?? configured,
         }),
         turn: 0,
+        turnBudget: createTurnBudgetState(),
+        systemTokens: 0,
+        systemHash: "",
+        compacting: false,
       };
       sessions.set(sessionID, session);
     } else if (model?.limit?.context) {
@@ -77,9 +89,81 @@ export const SliceXPlugin = async (ctx, options = {}) => {
   };
 
   return {
-    "chat.params": async (input) => {
+    "chat.params": async (input, output) => {
       try {
         ensure(input.sessionID, input.model);
+        if (turnBudget.tokens > 0 && output && turnBudget.outputTokens > 0) {
+          output.maxOutputTokens =
+            output.maxOutputTokens === undefined
+              ? turnBudget.outputTokens
+              : Math.min(output.maxOutputTokens, turnBudget.outputTokens);
+        }
+      } catch (error) {
+        logError(dataDir, error);
+      }
+    },
+
+    "experimental.chat.system.transform": async (input, output) => {
+      try {
+        if (!turnBudget.tokens || !Array.isArray(output?.system)) return;
+        const sessionID = input?.sessionID;
+        if (!sessionID) return;
+        const session = ensure(sessionID, input.model);
+        const result = applySystemBudget(output.system, { maxTokens: turnBudget.systemTokens });
+        session.systemTokens = result.after;
+        session.systemHash = createHash("sha256")
+          .update(output.system.join("\n"))
+          .digest("hex")
+          .slice(0, 16);
+        writeMetric(dataDir, {
+          ts: new Date().toISOString(),
+          sessionID,
+          hook: "system.transform",
+          before: result.before,
+          after: result.after,
+          kept: result.kept,
+          dropped: result.dropped,
+        });
+      } catch (error) {
+        logError(dataDir, error);
+      }
+    },
+
+    "experimental.chat.messages.transform": async (_input, output) => {
+      try {
+        if (!turnBudget.tokens || !Array.isArray(output?.messages) || !output.messages.length) {
+          return;
+        }
+        const sessionID =
+          output.messages.at(-1)?.info?.sessionID ?? output.messages[0]?.info?.sessionID;
+        if (!sessionID) return;
+        const session = ensure(sessionID);
+        // Native compaction also fires this hook; its input is a summary
+        // source, not the live request. Never compact it a second time.
+        if (session.compacting) {
+          session.compacting = false;
+          return;
+        }
+        const result = applyTurnBudget(output, {
+          budgetTokens: turnBudget.tokens,
+          systemTokens: session.systemTokens || turnBudget.systemTokens,
+          toolTokens: turnBudget.toolTokens,
+          systemHash: session.systemHash,
+          turn: session.turnBudget.turn + 1,
+          state: session.turnBudget,
+          onMetric: (metric) => writeMetric(dataDir, metric),
+        });
+        if (!result) return;
+        session.turnBudget = {
+          ...session.turnBudget,
+          ...result.history,
+          failure: result.failure,
+          previousObservedTokens: result.manifest.previousObservedTokens,
+          penalty: result.manifest.penalty,
+          lowTurns: result.manifest.lowTurns,
+          prefixHash: result.manifest.prefixHash,
+          turn: session.turnBudget.turn + 1,
+        };
       } catch (error) {
         logError(dataDir, error);
       }
@@ -144,6 +228,7 @@ export const SliceXPlugin = async (ctx, options = {}) => {
     "experimental.session.compacting": async (input, output) => {
       try {
         const session = ensure(input.sessionID);
+        session.compacting = true;
         const state = session.runtime.state.get();
         const checkpoint = session.runtime.layers.latest();
         output.context.push(...compactionContext(state, checkpoint));

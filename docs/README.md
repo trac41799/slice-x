@@ -23,8 +23,12 @@ Read in order. Each doc is normative unless marked otherwise.
 | [spec/x-plane.spec](spec/x-plane.spec.md) | Tool surface, Code Mode, router, and total-token budgets |
 | [spec/real-harness.spec](spec/real-harness.spec.md) | How is >50% on real merged work defined and gated? |
 | [spec/real-harness.acceptance](spec/real-harness.acceptance.md) | Which examples must hold for the benchmark? |
+| [analysis/per-turn-budget](analysis/per-turn-budget.md) | Why does the fixed surface decay, and which per-turn direction can reach -50%? |
+| [spec/per-turn-budget.spec](spec/per-turn-budget.spec.md) | What is the hard per-turn budget contract? |
+| [spec/per-turn-budget.acceptance](spec/per-turn-budget.acceptance.md) | Which examples must hold for the per-turn budget? |
 | [plan/runtime-plan](plan/runtime-plan.md) | Which tickets implement it, and how is each verified? |
 | [plan/real-harness.plan](plan/real-harness.plan.md) | Which tickets verify the real-harness target, and in what order? |
+| [plan/per-turn-budget.plan](plan/per-turn-budget.plan.md) | Which tickets implement and verify the per-turn budget? |
 | [integrations/optcompact](integrations/optcompact.md) | How does the compaction scheduler plug in? |
 | [integrations/opencode](integrations/opencode.md) | How does the OpenCode adapter work, and what does it not do? |
 | [qa/pilot-2026-11-30](qa/pilot-2026-11-30.md) | What did the paired pilot measure? |
@@ -40,5 +44,7 @@ Read in order. Each doc is normative unless marked otherwise.
 | [qa/terminal-bench](qa/terminal-bench.md) | What happened when Terminal-Bench 4.0 was attempted? |
 | [qa/rerun-2026-12-01](qa/rerun-2026-12-01.md) | What did the fresh L2, MCP, floor, and TB 4.0 reruns measure? |
 | [qa/real-harness-2026-12-01](qa/real-harness-2026-12-01.md) | Does the lean profile save >50% on real merged coding work without quality loss? |
+| [qa/per-turn-budget-probe-2026-12-01](qa/per-turn-budget-probe-2026-12-01.md) | Does the per-turn budget hook fire on a real request, and does it preserve stored history? |
+| [qa/per-turn-budget-truncation-2026-12-01](qa/per-turn-budget-truncation-2026-12-01.md) | What does the 16K budget measure on a real 25-step fix? |
 
 Decisions: [adr/](adr/).

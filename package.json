@@ -25,6 +25,7 @@
     "mcp:noproxy": "node scripts/mcp-noproxy.mjs",
     "floor:validate": "node scripts/floor-eval.mjs",
     "stats": "node scripts/session-stats.mjs",
+    "spec:drift": "node scripts/spec-drift.mjs",
     "tb:summary": "node scripts/tb-summary.mjs",
     "install:harness": "node scripts/install-harness.mjs",
     "dist:check": "node scripts/dist-check.mjs"

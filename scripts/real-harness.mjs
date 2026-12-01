@@ -12,6 +12,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { resolve } from "node:path";
 import {
   parseStepTokens,
+  stepStats,
   compareArm,
   aggregate,
   bootstrapPercent,
@@ -98,7 +99,10 @@ function prepare(argv) {
 
 function analyze(argv) {
   const args = options(argv);
-  const rows = args._.map((path) => ({ path, ...parseStepTokens(decodeLog(readFileSync(path))) }));
+  const rows = args._.map((path) => {
+    const metrics = parseStepTokens(decodeLog(readFileSync(path)));
+    return { path, ...metrics, stats: stepStats(metrics) };
+  });
   console.log(JSON.stringify(rows, null, 2));
 }
 
@@ -155,7 +159,8 @@ function report(argv) {
     console.log(`tasks ${summary.tasks}  bare ${summary.bareTotal}  lean ${summary.leanTotal}  ${summary.percent.toFixed(1)}%  steps ${summary.bareSteps}->${summary.leanSteps}`);
     for (const row of summary.rows) {
       const hashState = !row.testsUnchanged ? "CHANGED" : row.testsVerified ? "unchanged" : "unverified";
-      console.log(`  ${row.task.padEnd(28)} ${row.percent.toFixed(1).padStart(7)}%  steps ${row.bareSteps}->${row.leanSteps}  quality ${row.qualityOk ? "ok" : "FAIL"}  tests ${hashState}`);
+      const p50 = row.bareP50 || row.leanP50 ? `  p50 ${row.bareP50}->${row.leanP50}` : "";
+      console.log(`  ${row.task.padEnd(28)} ${row.percent.toFixed(1).padStart(7)}%  steps ${row.bareSteps}->${row.leanSteps}${p50}  quality ${row.qualityOk ? "ok" : "FAIL"}  tests ${hashState}`);
     }
     console.log(`bootstrap 95% [${interval.lo.toFixed(1)}%, ${interval.hi.toFixed(1)}%] over ${interval.resamples} resamples`);
     console.log(`gate ${verdict.verified ? "PASS" : "FAIL"}${verdict.reasons.length ? `: ${verdict.reasons.join("; ")}` : ""}`);

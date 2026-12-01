@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
   parseStepTokens,
+  stepStats,
   compareArm,
   aggregate,
   bootstrapPercent,
@@ -49,6 +50,25 @@ test("parseStepTokens ignores malformed lines and tolerates utf16 BOM", () => {
   const metrics = parseStepTokens(input);
   assert.equal(metrics.steps, 1);
   assert.equal(metrics.total, 11);
+});
+
+test("stepStats reports the per-step context distribution", () => {
+  const input = log([
+    { input: 10, output: 1, cache: { read: 0, write: 0 } },
+    { input: 20, output: 1, cache: { read: 0, write: 0 } },
+    { input: 30, output: 1, cache: { read: 0, write: 0 } },
+    { input: 40, output: 1, cache: { read: 0, write: 0 } },
+    { input: 100, output: 1, cache: { read: 0, write: 0 } },
+  ]);
+  const metrics = parseStepTokens(input);
+  assert.equal(metrics.stepsDetail.length, 5);
+  assert.deepEqual(metrics.stepsDetail.map((step) => step.context), [10, 20, 30, 40, 100]);
+  const stats = stepStats(metrics, { budgetTokens: 50 });
+  assert.equal(stats.count, 5);
+  assert.equal(stats.p50, 30);
+  assert.equal(stats.p95, 100);
+  assert.equal(stats.max, 100);
+  assert.equal(stats.overBudget, 1);
 });
 
 test("compareArm reports percent and step delta against bare", () => {

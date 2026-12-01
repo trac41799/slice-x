@@ -18,7 +18,16 @@ function tokenFields(tokens) {
 // lines. A line may be a JSON string or an already-parsed object.
 export function parseStepTokens(input) {
   const lines = Array.isArray(input) ? input : String(input).replace(/^\uFEFF/, "").split(/\r?\n/);
-  const sum = { steps: 0, input: 0, cacheRead: 0, cacheWrite: 0, output: 0, reasoning: 0, total: 0 };
+  const sum = {
+    steps: 0,
+    input: 0,
+    cacheRead: 0,
+    cacheWrite: 0,
+    output: 0,
+    reasoning: 0,
+    total: 0,
+    stepsDetail: [],
+  };
   for (const line of lines) {
     if (!line) continue;
     let event = line;
@@ -35,9 +44,37 @@ export function parseStepTokens(input) {
     for (const key of ["input", "cacheRead", "cacheWrite", "output", "reasoning"]) {
       sum[key] += fields[key];
     }
-    sum.total += fields.input + fields.cacheRead + fields.cacheWrite + fields.output + fields.reasoning;
+    const context = fields.input + fields.cacheRead + fields.cacheWrite;
+    const total = context + fields.output + fields.reasoning;
+    sum.total += total;
+    sum.stepsDetail.push({ index: sum.steps, context, total, ...fields });
   }
   return sum;
+}
+
+function percentile(values, p) {
+  if (!values.length) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  // Nearest-rank percentile: p95 of five values is the maximum, not the
+  // fourth value. This matches the way the gate states a per-step ceiling.
+  const index = Math.min(sorted.length - 1, Math.max(0, Math.ceil(p * sorted.length) - 1));
+  return sorted[index];
+}
+
+/** Per-step context distribution, used by the budget-compliance gate. */
+export function stepStats(metrics, { budgetTokens = 0 } = {}) {
+  const detail = Array.isArray(metrics?.stepsDetail) ? metrics.stepsDetail : [];
+  const values = detail.map((step) => step.context);
+  return {
+    count: values.length,
+    min: values.length ? Math.min(...values) : 0,
+    p50: percentile(values, 0.5),
+    p90: percentile(values, 0.9),
+    p95: percentile(values, 0.95),
+    max: values.length ? Math.max(...values) : 0,
+    mean: values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0,
+    overBudget: budgetTokens > 0 ? values.filter((value) => value > budgetTokens).length : 0,
+  };
 }
 
 // The Windows harness writes UTF-16LE with a BOM via Tee-Object; the same
@@ -64,6 +101,10 @@ export function compareArm(bare, lean) {
     bareSteps: bare.steps,
     leanSteps: lean.steps,
     stepDelta: lean.steps - bare.steps,
+    bareP50: stepStats(bare).p50,
+    leanP50: stepStats(lean).p50,
+    bareMax: stepStats(bare).max,
+    leanMax: stepStats(lean).max,
   };
 }
 

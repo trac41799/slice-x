@@ -7,6 +7,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ### Added
 
+- Per-turn input budget for the OpenCode adapter: a pure planner
+  (`packages/opencode/src/turn-budget.js`), the
+  `experimental.chat.messages.transform` and
+  `experimental.chat.system.transform` hooks, deterministic epoch compaction,
+  failure pinning, duplicate collapse, handles and a provider-token closed loop.
+  Spec: `docs/spec/per-turn-budget.spec.md`; drift guard:
+  `scripts/spec-drift.mjs`. A single-task truncation probe measured
+  **264,327 vs 971,491 tokens (-72.8%)** on the same lean surface, 25 vs 31
+  steps, quality green, 0 of 25 steps over 16K. This is one task, not the
+  five-task gate (`docs/qa/per-turn-budget-truncation-2026-12-01.md`).
 - `@slice-x/mcp`: portable stdio MCP proxy. One `mcp` tool fronts configured
   upstream servers; large results cross the execution boundary and return a
   handle plus an artifact path. Image parts are stored as files, never inlined
