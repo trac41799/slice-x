@@ -52,10 +52,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - Terminal-Bench 4.0 attempt: 0 of 3 attempted tasks solved, no score. The one
   paired task had identical quality (27/36 tests) and a longer slice-x
   trajectory. See `docs/qa/terminal-bench.md`.
-- Real-harness benchmark (two merged fixes in a real repo): bare vs lean OpenCode
-  profile measured **−47.7% to −54.9% total**, 4/4 quality, with one task at
-  **+8.7%**. Surface reduction is real; step count decides the sign. See
-  `docs/qa/real-harness-2026-12-01.md`.
+- Real-harness benchmark (three merged fixes in a real repo): bare vs lean
+  OpenCode profile measured **-46.7% total**, 3/3 tasks quality-green, with one
+  task at **+8.7%**. Surface reduction is real; step count decides the sign.
+  The >50% claim is not verified. See `docs/qa/real-harness-2026-12-01.md`.
 
 ## [0.3.0] - 2026-11-30
 

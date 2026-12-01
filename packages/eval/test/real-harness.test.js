@@ -159,6 +159,16 @@ test("prepare restores parent sources, keeps fix tests, and hides project instru
   assert.equal(existsSync(join(task, "AGENTS.md.hidden")), true);
 });
 
+test("aggregate distinguishes changed tests from unverified tests", () => {
+  const base = { task: "t", bare: { total: 10, steps: 1 }, lean: { total: 5, steps: 1 }, qualityOk: true };
+  const unverified = aggregate([{ ...base, testsUnchanged: true, testsVerified: false }]);
+  assert.deepEqual(unverified.dirtyTests, ["t"]);
+  const changed = aggregate([{ ...base, testsUnchanged: false, testsVerified: true }]);
+  assert.deepEqual(changed.dirtyTests, ["t"]);
+  const ok = aggregate([{ ...base, testsUnchanged: true, testsVerified: true }]);
+  assert.deepEqual(ok.dirtyTests, []);
+});
+
 test("hashFiles and verifyHashes compare test files byte for byte", () => {
   const root = mkdtempSync(join(tmpdir(), "slicex-hash-"));
   const ref = mkdtempSync(join(tmpdir(), "slicex-ref-"));

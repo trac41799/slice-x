@@ -82,9 +82,11 @@ A `PASS` for the aggregate target requires all of:
 - at least 3 paired tasks;
 - aggregate `<= -50%`;
 - every quality gate green;
-- every gate test file byte-identical to the fix commit.
+- every gate test file verified byte-identical to the fix commit.
 
-Per-task regressions are reported through a separate `regressionFree` flag.
+A missing post-run hash is a failure, not a pass; the report marks the task
+`unverified`. Per-task regressions are reported through a separate
+`regressionFree` flag.
 They do not erase an aggregate PASS, but a claim MUST name them, and a
 "uniform" claim requires `regressionFree` as well. Any missing target condition
 is `FAIL` with named reasons. The gate is the only permitted source of a >50%
@@ -92,10 +94,12 @@ claim.
 
 ### R6 - Capability-aware lean profile
 
-The lean profile MUST keep `bash`, `read`, and `apply_patch`, plus the
-navigation tools that save steps (`grep`, `glob`). It MUST NOT remove a tool
-only to shrink the schema. It MUST NOT slice bounded `read` results. It MUST
-keep artifacts outside the worktree.
+The lean profile MUST keep `bash`, `read`, and `apply_patch` as its floor. It
+MUST NOT remove a tool only to shrink the schema. Additional tools (`grep`,
+`glob`, a lazy MCP proxy) are admitted as measured variants: each variant
+records its exact tool map, and a variant is kept only when paired runs show it
+does not raise total tokens. The current measured variant is the three-tool
+floor.
 
 ### R7 - Quality gate baseline
 
@@ -122,11 +126,12 @@ profile's tool list.
 |---|---:|---:|---:|---|
 | delegation `3ea4fa91` | 1,861,324 / 31 steps | 708,611 / 18 | -61.9% | 94 passed |
 | telemetry `6485d5d8` | 471,142 / 15 | 512,243 / 19 | +8.7% | 19 passed |
-| aggregate | 2,332,466 | 1,220,854 | **-47.7%** | 4/4 |
+| orchestrator `357d8f36f` | 499,349 / 16 | 289,698 / 17 | -42.0% | 38 passed |
+| aggregate (3 tasks) | 2,831,815 | 1,510,552 | **-46.7%** | 3/3 |
 
-The gate result is **FAIL** (sample size 2, aggregate above -50%, one
-regression). A third task (`357d8f36f`) is in progress. No claim is made until
-the gate passes.
+The gate result is **FAIL**: the aggregate is above -50%, telemetry regressed,
+and the orchestrator post-run hash is unverified after a host temp cleanup. No
+claim is made. Two further tasks are in progress.
 
 ## Open questions
 

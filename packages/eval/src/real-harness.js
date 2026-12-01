@@ -69,6 +69,7 @@ export function aggregate(pairs) {
     ...compareArm(pair.bare, pair.lean),
     qualityOk: pair.qualityOk !== false,
     testsUnchanged: pair.testsUnchanged !== false,
+    testsVerified: pair.testsVerified !== false,
   }));
   const bareTotal = rows.reduce((sum, row) => sum + row.bareTotal, 0);
   const leanTotal = rows.reduce((sum, row) => sum + row.leanTotal, 0);
@@ -84,7 +85,7 @@ export function aggregate(pairs) {
     rows,
     regressions: rows.filter((row) => row.leanTotal > row.bareTotal).map((row) => row.task),
     qualityFailures: rows.filter((row) => !row.qualityOk).map((row) => row.task),
-    dirtyTests: rows.filter((row) => !row.testsUnchanged).map((row) => row.task),
+    dirtyTests: rows.filter((row) => !row.testsUnchanged || !row.testsVerified).map((row) => row.task),
   };
 }
 
@@ -134,7 +135,7 @@ export function gate(report, { minTasks = 3, threshold = -50 } = {}) {
   if ((report.tasks ?? 0) < minTasks) reasons.push(`sample: ${report.tasks ?? 0} < ${minTasks} tasks`);
   if (!(report.percent <= threshold)) reasons.push(`aggregate: ${Number(report.percent ?? 0).toFixed(1)}% > ${threshold}%`);
   if ((report.qualityFailures ?? []).length) reasons.push(`quality: ${report.qualityFailures.join(", ")}`);
-  if ((report.dirtyTests ?? []).length) reasons.push(`tests changed: ${report.dirtyTests.join(", ")}`);
+  if ((report.dirtyTests ?? []).length) reasons.push(`tests changed or unverified: ${report.dirtyTests.join(", ")}`);
   const regressions = report.regressions ?? [];
   return {
     verified: reasons.length === 0,

@@ -26,7 +26,7 @@ report that includes losses, and see a mechanical PASS or FAIL against the
 | Ticket | Deliverable | Acceptance | Evidence |
 |---|---|---|---|
 | T5 | Task 3 `357d8f36f` paired run | RED before, quality green after, hashes unchanged | `docs/qa/real-harness-2026-12-01.md` |
-| T6 | Two more backend-only real fixes | Same shape, baseline recorded | QA record |
+| T6 | Two more backend-only real fixes (`0b739e4e0`, `0529a01ca`) | Same shape, baseline recorded | QA record |
 | T7 | Aggregate report with bootstrap interval | CLI report accepted by a reviewer | `pairs.json` + QA record |
 
 Task selection rule: a merged commit that (a) changes backend source, (b) adds
@@ -80,7 +80,12 @@ python -m pytest <gate tests> -q --deselect <named environment failure>
 ## Current status
 
 - T1-T4 complete.
-- T5 running: `357d8f36f`, bare and lean arms started 2026-12-01.
-- T6-T11 not started.
-- Claim status: **FAIL** (2-task aggregate -47.7%, one regression, sample below
-  the gate minimum).
+- T5 complete: `357d8f36f` bare 499,349/16, lean 289,698/17 (-42.0%), 38 passed;
+  the lean post-run hash was lost to a host temp cleanup and is recorded as
+  unverified.
+- T6 running: `0b739e4e0` (RED 1 failed, green 1 passed) and `0529a01ca`
+  (RED 1 failed 9 passed, green 10 passed) prepared; paired runs started
+  2026-12-01.
+- T8-T11 not started.
+- Claim status: **FAIL** (3-task aggregate -46.7%, telemetry regression,
+  orchestrator hash unverified).

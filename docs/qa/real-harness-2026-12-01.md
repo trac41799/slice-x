@@ -3,11 +3,11 @@
 **Question:** can the lean OpenCode profile cut total tokens by >50% on real
 merged coding work without quality loss?
 
-**Answer:** **not reliably.** On two real fixes from a real repository, the
-lean profile measured **−47.7% to −54.9% total** with **4/4 quality**, but one
-task **regressed +8.7%**. The fixed surface fell; step count rose on the losing
-task. The >50% target is achievable on some real tasks, not guaranteed by the
-current profile.
+**Answer:** **not reliably.** On three real fixes from a real repository, the
+lean profile measured **-46.7% total** with **3/3 tasks quality-green**
+(6/6 arms), and one task **regressed +8.7%**. The two-task runs ranged from
+-47.7% to -54.9%; adding the third task moved the aggregate *further* from the
+target. The >50% claim is not supported.
 
 ## Method
 
@@ -39,9 +39,13 @@ current profile.
 |---|---|---|---|
 | delegation | `3ea4fa91` | `backend/src/agent/presales_lead.py` | `test_lead.py::test_builder_delegation_authorizes_pinned_sources`, `test_delegation_lanes.py` |
 | telemetry | `6485d5d8` | `agui_stream.py`, `presales_lead.py`, `run_event_evidence.py` | `test_telemetry_pair_integrity.py`, `test_run_timeline_contract.py` |
+| orchestrator | `357d8f36f` | `orchestrator/skills.py`, `live_runtime.py` | `test_simple_graph_authoring_quality.py` (38 passed; one environment failure named) |
 
-Both tasks passed in both arms; the test files were byte-identical to the fix
-commit after every run.
+All three tasks passed their gates. The first two test files were
+byte-identical to the fix commit after every run. The orchestrator lean tree
+was deleted by a host temp cleanup before its post-run hash could be taken; the
+captured run log shows two reads of the gate test and no write to it, and the
+missing hash is recorded as unverified, not assumed.
 
 ## Tokens
 
@@ -53,30 +57,37 @@ commit after every run.
 | telemetry | bare | 15 | 471,142 | — | 19 passed |
 | telemetry | lean-3 | 19 | 512,243 | **+8.7%** | 19 passed |
 | telemetry | lean-search | 24 | 2,115,184 | **+349%** | 19 passed |
+| orchestrator | bare | 16 | 499,349 | — | 38 passed |
+| orchestrator | lean-3 | 17 | 289,698 | **-42.0%** | 38 passed |
 
-**Two-task total (lean-3 run 2):** 2,332,466 → 1,220,854 = **−47.7%**.
-With lean-3 run 1: **−54.9%**. The result straddles the target.
+**Three-task total (lean-3 run 2):** 2,831,815 → 1,510,552 = **-46.7%**,
+steps 62 → 54. **Two-task total:** 2,332,466 → 1,220,854 = **-47.7%**; with
+the first delegation draw, **-54.9%**. Adding the third task moved the
+aggregate away from the target, so the two-task range was not a stable
+estimate.
 
 ### The gate refuses this result
 
-`scripts/real-harness.mjs report` on the two pairs prints:
+`scripts/real-harness.mjs report` on the three pairs prints:
 
 ```text
-tasks 2  bare 2332466  lean 1220854  -47.7%  steps 46->37
+tasks 3  bare 2831815  lean 1510552  -46.7%  steps 62->54
   delegation                     -61.9%  steps 31->18  quality ok  tests unchanged
   telemetry                        8.7%  steps 15->19  quality ok  tests unchanged
+  orchestrator                   -42.0%  steps 16->17  quality ok  tests unverified
 bootstrap 95% [-61.9%, 8.7%] over 2000 resamples
-gate FAIL: sample: 2 < 3 tasks; aggregate: -47.7% > -50%
+gate FAIL: aggregate: -46.7% > -50%; tests changed or unverified: orchestrator
 consistency FAIL: telemetry
 ```
 
-The two-task bootstrap interval is the two observed points, which is the
-honest statement of what two tasks can support. The target gate refuses the
-result on sample size and aggregate; the consistency flag names the telemetry
-regression. No >50% claim is made.
+The three-task bootstrap interval is wide because the sample is small: a
+resample can pick the delegation task three times or the telemetry task three
+times. The target gate refuses on the aggregate and on the missing
+orchestrator hash; the consistency flag names the telemetry regression. No
+>50% claim is made.
 
 
-## Why the two tasks disagree
+## Why the tasks disagree
 
 The fixed surface is much smaller in the lean arms:
 
@@ -87,6 +98,11 @@ But total cost is `steps × surface + history growth`. On delegation, lean also
 used **13 fewer steps** (18 vs 31), so the surface cut compounded into a 62–69%
 win. On telemetry, lean used **4 more steps** (19 vs 15); the extra steps and
 their history consumed more than the surface saved, producing +8.7%.
+
+The orchestrator task is the informative middle case: lean used **one more
+step** (17 vs 16) and still cut **42.0%**, because the per-step surface fell
+from roughly 13.8K to 2.9K input tokens. A single extra step does not erase the
+surface win; four extra steps do.
 
 Adding `grep`/`glob` to the lean profile made telemetry worse, not better:
 24 steps and 2.1M tokens. Tool availability changes the trajectory in ways that
@@ -99,26 +115,27 @@ measuring steps is the wrong objective.
 
 ## What this means for the design
 
-- **L1 is not the answer.** The clean L1 adapter was −7.3%; it cannot touch the
+- **L1 is not the answer.** The clean L1 adapter was -7.3%; it cannot touch the
   fixed surface and only fires on large tool outputs.
-- **Surface reduction is necessary but not sufficient.** The lean profile can
-  hit −62/−69% on a real task, but it can also regress. The >50% claim must be
+- **Surface reduction is necessary but not sufficient.** The lean profile cut
+  42-69% on two tasks, but it regressed on telemetry. The >50% claim must be
   conditioned on step count and task shape.
-- **Keep step-saving tools.** Search/navigation tools cost little schema and
-  can save whole steps. Removing them to shrink the surface is
-  counterproductive.
-- **The next profile should be capability-aware:** keep `bash`, `read`,
-  `apply_patch`, `grep`, `glob`; replace direct MCP servers with a lazy proxy;
-  replace the 186-skill catalogue with an index; slim the static instructions;
-  compact history at step boundaries.
+- **Do not remove tools to shrink the surface.** Navigation tools cost little
+  schema and can save whole steps, but the five-tool variant did not pay for
+  itself on telemetry (24 steps, 2.1M tokens). Tool choice is a measured
+  variable, not a schema-size decision.
+- **The next profile is capability-aware:** the floor is `bash`, `read`,
+  `apply_patch`; `grep`, `glob`, and a lazy MCP proxy are admitted only when a
+  paired run shows they pay for themselves; static instructions and history are
+  compacted at step boundaries.
 - **Measure provider tokens and steps, not plugin self-reports.** The plugin's
   byte savings can coexist with a total-token regression (Terminal-Bench bun:
   +77% total).
 
 ## Limits
 
-- Two tasks, one repository, one model. The result is a real counterexample and
-  a real win, not a population estimate.
+- Three tasks, one repository, one model. The result is a real counterexample
+  and a real win, not a population estimate.
 - The tests are visible in the S2 shape; the agent could read the failing test.
   This is standard test-first work, but it is easier than a hidden SWE-bench
   issue.
@@ -127,3 +144,13 @@ measuring steps is the wrong objective.
   question, not an isolated plugin effect.
 - Three lean runs; two delegation draws show the trajectory variance
   (579,839 vs 708,611).
+- The host deleted the temp task trees and logs around 09:53 during the
+  orchestrator follow-up. The bare orchestrator tree was independently verified
+  (38 passed, hash unchanged) before deletion; the lean tree was not. Its
+  38-pass output is in the captured console stream, and the log shows no write
+  to the gate test, but the post-run hash is unverified. The three-task report
+  marks it as such.
+- The orchestrator gate deselects
+  `test_fit_deck_safely_promotes_dense_6_node_diagram_and_builds_cleanly`, which
+  fails at the fix commit in this environment (a Node subprocess under Node 26).
+  It is named rather than silently excluded; the baseline is 38 passed.

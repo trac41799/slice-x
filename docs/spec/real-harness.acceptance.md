@@ -117,6 +117,12 @@ Scenario: An edited test fails the gate
   When one test byte changes in the task tree
   Then verifyHashes returns false
   And the report lists the task in dirtyTests
+
+Scenario: A missing post-run hash is not treated as unchanged
+  Given a task where the test tree was deleted before hashing
+  When the pair is aggregated without testsVerified
+  Then the task appears in dirtyTests
+  And the gate refuses to pass
 ```
 
 Proven by: `packages/eval/test/real-harness.test.js` ("hashFiles and

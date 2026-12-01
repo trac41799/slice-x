@@ -113,6 +113,7 @@ function pair(argv) {
     lean,
     qualityOk: !args["quality-fail"],
     testsUnchanged: !args["tests-changed"],
+    testsVerified: !args["tests-unverified"],
     ...compareArm(bare, lean),
   };
   const index = pairs.findIndex((item) => item.task === row.task);
@@ -150,7 +151,8 @@ function report(argv) {
   } else {
     console.log(`tasks ${summary.tasks}  bare ${summary.bareTotal}  lean ${summary.leanTotal}  ${summary.percent.toFixed(1)}%  steps ${summary.bareSteps}->${summary.leanSteps}`);
     for (const row of summary.rows) {
-      console.log(`  ${row.task.padEnd(28)} ${row.percent.toFixed(1).padStart(7)}%  steps ${row.bareSteps}->${row.leanSteps}  quality ${row.qualityOk ? "ok" : "FAIL"}  tests ${row.testsUnchanged ? "unchanged" : "CHANGED"}`);
+      const hashState = !row.testsUnchanged ? "CHANGED" : row.testsVerified ? "unchanged" : "unverified";
+      console.log(`  ${row.task.padEnd(28)} ${row.percent.toFixed(1).padStart(7)}%  steps ${row.bareSteps}->${row.leanSteps}  quality ${row.qualityOk ? "ok" : "FAIL"}  tests ${hashState}`);
     }
     console.log(`bootstrap 95% [${interval.lo.toFixed(1)}%, ${interval.hi.toFixed(1)}%] over ${interval.resamples} resamples`);
     console.log(`gate ${verdict.verified ? "PASS" : "FAIL"}${verdict.reasons.length ? `: ${verdict.reasons.join("; ")}` : ""}`);
