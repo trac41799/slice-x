@@ -180,7 +180,7 @@ node scripts/spec-drift.mjs
 node --test packages/opencode/test/spec-drift.test.js
 ```
 
-Exit: 15/15 anchors resolve; a renamed symbol fails with the requirement id.
+Exit: 16/16 anchors resolve; a renamed symbol fails with the requirement id.
 
 ## Order and stop rules
 

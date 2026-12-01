@@ -81,7 +81,7 @@ forking the agent loop.
 
 ## Status
 
-Proposed. The planner and hooks are implemented and unit-tested (208 tests).
+Proposed. The planner and hooks are implemented and unit-tested (209 tests).
 A two-step live probe confirmed that the message hook fires per request, the
 provider actual is read into the closed loop, and the stored session keeps its
 3 messages (`docs/qa/per-turn-budget-probe-2026-12-01.md`). A single-task real

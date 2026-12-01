@@ -8,6 +8,7 @@ import {
   createTurnBudgetState,
   detectFailure,
   estimateMessages,
+  extractState,
   planTurnView,
   summarizeEpoch,
 } from "../src/turn-budget.js";
@@ -176,6 +177,19 @@ test("pins a failing block and clears it after a later success", () => {
   const after = planTurnView({ messages: green, budgetTokens: 16000, ...BASE });
   assert.equal(after.manifest.pinnedFailure, false);
   assert.doesNotMatch(JSON.stringify(after.messages), /ACTIVE FAILURE/);
+});
+
+test("extracts a deterministic state block", () => {
+  const messages = conversation({ count: 20, failureAt: 19 });
+  const first = extractState(messages);
+  const second = extractState(messages);
+  assert.equal(first.text, second.text);
+  assert.match(first.text, /GOAL:/);
+  assert.match(first.text, /CONSTRAINTS:/);
+  assert.match(first.text, /FILES:/);
+  assert.match(first.text, /COMMANDS:/);
+  assert.match(first.text, /HANDLES/);
+  assert.match(first.text, /ACTIVE FAILURE/);
 });
 
 test("keeps the failing assertion when the state block is under pressure", () => {

@@ -486,6 +486,13 @@ mechanism without updating this block fails the test suite.
       "testName": "pins a failing block and clears it after a later success"
     },
     {
+      "id": "R7",
+      "file": "packages/opencode/src/turn-budget.js",
+      "symbol": "export function extractState",
+      "test": "packages/opencode/test/turn-budget.test.js",
+      "testName": "extracts a deterministic state block"
+    },
+    {
       "id": "R12",
       "file": "packages/opencode/src/turn-budget.js",
       "symbol": "export function lastStepTokens",
