@@ -26,7 +26,7 @@ report that includes losses, and see a mechanical PASS or FAIL against the
 | Ticket | Deliverable | Acceptance | Evidence |
 |---|---|---|---|
 | T5 | Task 3 `357d8f36f` paired run | RED before, quality green after, hashes unchanged | `docs/qa/real-harness-2026-12-01.md` |
-| T6 | Two more backend-only real fixes (`0b739e4e0`, `0529a01ca`) | Same shape, baseline recorded | QA record |
+| T6 | Two more backend-only real fixes (`0b739e4e0`, `0529a01ca`) | Same shape, baseline recorded | `0b739e4e0`: RED 1 failed (0.6 != 1.0), fix commit 1 passed. `0529a01ca`: RED 1 failed / 9 passed, fix commit 10 passed. |
 | T7 | Aggregate report with bootstrap interval | CLI report accepted by a reviewer | `pairs.json` + QA record |
 
 Task selection rule: a merged commit that (a) changes backend source, (b) adds
