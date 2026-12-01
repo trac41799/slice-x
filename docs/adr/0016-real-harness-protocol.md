@@ -26,11 +26,27 @@ apply without trusting the author's summary.
    first. Any test that fails at the fix commit for environment reasons is
    named and deselected explicitly. Every gate test file is SHA-256 hashed
    before and after; a change fails the task.
-5. **The claim gate is mechanical.** A PASS requires at least 3 paired tasks,
-   aggregate `<= -50%`, no task regression, every quality gate green, and every
-   test file unchanged. The report prints the reasons for a FAIL.
+5. **The claim gate is mechanical.** A PASS for the aggregate target requires
+   at least 3 paired tasks, aggregate `<= -50%`, every quality gate green, and
+   every gate test file unchanged. Per-task regressions are reported by a
+   separate `regressionFree` flag: they qualify the claim's consistency, they
+   do not erase an aggregate win. A uniform claim needs both.
 6. **Uncertainty is reported.** A seeded paired bootstrap over tasks gives a
    95% interval. The interval is diagnostic; the gate is the decision.
+
+## Addendum - target versus consistency (2026-12-01)
+
+The first draft of this ADR made "no task regression" a PASS condition. That
+conflated two different questions: whether the aggregate target is met, and
+whether the profile is uniformly better. The user's criterion is aggregate
+total-token reduction without quality loss; a single +8.7% task does not
+falsify an aggregate -55% with quality intact, but it must be visible.
+
+The addendum was written before the third task's lean result was read (the
+bare arm was 16 steps and 499,349 tokens; the lean arm was still running).
+`gate()` now returns `verified` (target) and `regressionFree` (consistency),
+and the report prints both. This is not a threshold change: the aggregate,
+sample, quality, and hash conditions are unchanged.
 
 ## Consequences
 

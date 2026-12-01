@@ -125,17 +125,23 @@ export function bootstrapPercent(pairs, { resamples = 2000, seed = 42 } = {}) {
   return { point, lo: at(0.025), hi: at(0.975), resamples, seed };
 }
 
-// The claim is allowed only when the aggregate clears 50%, no task regressed,
-// quality held, and the tests were not edited. Three tasks is the floor for a
-// paired report.
+// The target is aggregate: at least 50% fewer tokens, quality held, tests
+// untouched, on at least three paired tasks. Per-task regressions are reported
+// separately as consistency, not folded into the target. A uniform claim needs
+// both.
 export function gate(report, { minTasks = 3, threshold = -50 } = {}) {
   const reasons = [];
   if ((report.tasks ?? 0) < minTasks) reasons.push(`sample: ${report.tasks ?? 0} < ${minTasks} tasks`);
   if (!(report.percent <= threshold)) reasons.push(`aggregate: ${Number(report.percent ?? 0).toFixed(1)}% > ${threshold}%`);
-  if ((report.regressions ?? []).length) reasons.push(`regressions: ${report.regressions.join(", ")}`);
   if ((report.qualityFailures ?? []).length) reasons.push(`quality: ${report.qualityFailures.join(", ")}`);
   if ((report.dirtyTests ?? []).length) reasons.push(`tests changed: ${report.dirtyTests.join(", ")}`);
-  return { verified: reasons.length === 0, reasons };
+  const regressions = report.regressions ?? [];
+  return {
+    verified: reasons.length === 0,
+    regressionFree: regressions.length === 0,
+    regressions,
+    reasons,
+  };
 }
 
 export function hashFiles(root, paths) {

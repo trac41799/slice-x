@@ -84,11 +84,19 @@ Scenario: The measured 47.7% cannot support the claim
   When the gate runs
   Then the result is FAIL with an aggregate reason
 
-Scenario: One regression blocks the claim
+Scenario: One regression is reported without erasing an aggregate win
   Given an aggregate of -55% over four tasks
   And one task at +8.7%
   When the gate runs
-  Then the result is FAIL with a regression reason
+  Then the target gate is PASS
+  And the consistency flag is FAIL and names that task
+
+Scenario: A uniform claim needs no regression
+  Given an aggregate of -55% over four tasks
+  And every task is at or below zero
+  When the gate runs
+  Then the target gate is PASS
+  And the consistency flag is PASS
 
 Scenario: Clean evidence passes
   Given an aggregate of -55% over three tasks

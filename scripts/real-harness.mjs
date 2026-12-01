@@ -154,6 +154,7 @@ function report(argv) {
     }
     console.log(`bootstrap 95% [${interval.lo.toFixed(1)}%, ${interval.hi.toFixed(1)}%] over ${interval.resamples} resamples`);
     console.log(`gate ${verdict.verified ? "PASS" : "FAIL"}${verdict.reasons.length ? `: ${verdict.reasons.join("; ")}` : ""}`);
+    console.log(`consistency ${verdict.regressionFree ? "PASS" : "FAIL"}: ${verdict.regressions.length ? verdict.regressions.join(", ") : "no task regressions"}`);
   }
   process.exit(verdict.verified ? 0 : 1);
 }

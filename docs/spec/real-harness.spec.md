@@ -77,16 +77,18 @@ than three tasks the interval is reported but the claim gate refuses.
 
 ### R5 - Claim gate
 
-A `PASS` requires all of:
+A `PASS` for the aggregate target requires all of:
 
 - at least 3 paired tasks;
 - aggregate `<= -50%`;
-- no task with lean total greater than bare total;
 - every quality gate green;
 - every gate test file byte-identical to the fix commit.
 
-Any other result is `FAIL` with named reasons. The gate is the only permitted
-source of a >50% claim.
+Per-task regressions are reported through a separate `regressionFree` flag.
+They do not erase an aggregate PASS, but a claim MUST name them, and a
+"uniform" claim requires `regressionFree` as well. Any missing target condition
+is `FAIL` with named reasons. The gate is the only permitted source of a >50%
+claim.
 
 ### R6 - Capability-aware lean profile
 

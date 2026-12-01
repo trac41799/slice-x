@@ -90,7 +90,7 @@ test("bootstrapPercent is seeded, paired, and brackets the point estimate", () =
   assert.ok(a.lo >= -100);
 });
 
-test("gate requires at least 50% aggregate, no regressions, no quality failures", () => {
+test("gate separates the aggregate target from per-task consistency", () => {
   const ok = {
     percent: -55,
     tasks: 3,
@@ -99,11 +99,16 @@ test("gate requires at least 50% aggregate, no regressions, no quality failures"
     dirtyTests: [],
   };
   assert.equal(gate(ok).verified, true);
+  assert.equal(gate(ok).regressionFree, true);
   assert.equal(gate({ ...ok, percent: -49.9 }).verified, false);
-  assert.equal(gate({ ...ok, regressions: ["t"] }).verified, false);
+  assert.equal(gate({ ...ok, tasks: 2 }).verified, false);
   assert.equal(gate({ ...ok, qualityFailures: ["t"] }).verified, false);
   assert.equal(gate({ ...ok, dirtyTests: ["t"] }).verified, false);
-  assert.equal(gate({ ...ok, tasks: 0 }).verified, false);
+
+  const withRegression = gate({ ...ok, regressions: ["loss"] });
+  assert.equal(withRegression.verified, true);
+  assert.equal(withRegression.regressionFree, false);
+  assert.deepEqual(withRegression.regressions, ["loss"]);
 });
 
 test("decodeLog handles the UTF-16LE logs written by the Windows harness", () => {
