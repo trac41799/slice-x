@@ -62,7 +62,8 @@ reference directory, and, for the lean arm, hide the project `.opencode` and
 
 The parser MUST count every `step_finish` line and all five token classes.
 It MUST ignore non-step lines and malformed JSON, and MUST accept the UTF-16LE
-logs produced by the Windows harness.
+logs produced by the Windows harness. A log with no `step_finish` event is a
+failed invocation, not a zero-token run; pairing MUST refuse it.
 
 ### R3 - Paired report
 

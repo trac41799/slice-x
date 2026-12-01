@@ -51,6 +51,10 @@ export function decodeLog(buffer) {
   return bytes.toString("utf8").replace(/^\uFEFF/, "");
 }
 
+export function isUsableArm(metrics) {
+  return Boolean(metrics) && Number(metrics.steps) > 0 && Number(metrics.total) > 0;
+}
+
 export function compareArm(bare, lean) {
   const percent = bare.total === 0 ? 0 : ((lean.total - bare.total) / bare.total) * 100;
   return {

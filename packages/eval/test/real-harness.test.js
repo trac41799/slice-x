@@ -14,6 +14,7 @@ import {
   hashFiles,
   verifyHashes,
   decodeLog,
+  isUsableArm,
 } from "../src/real-harness.js";
 
 function finish(tokens) {
@@ -167,6 +168,11 @@ test("aggregate distinguishes changed tests from unverified tests", () => {
   assert.deepEqual(changed.dirtyTests, ["t"]);
   const ok = aggregate([{ ...base, testsUnchanged: true, testsVerified: true }]);
   assert.deepEqual(ok.dirtyTests, []);
+});
+
+test("a provider-failure log is not a usable arm", () => {
+  assert.equal(isUsableArm(parseStepTokens("")), false);
+  assert.equal(isUsableArm(parseStepTokens(log([{ input: 1, output: 0 }]))), true);
 });
 
 test("hashFiles and verifyHashes compare test files byte for byte", () => {

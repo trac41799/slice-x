@@ -19,6 +19,7 @@ import {
   hashFiles,
   verifyHashes,
   decodeLog,
+  isUsableArm,
 } from "../packages/eval/src/real-harness.js";
 
 function fail(message) {
@@ -106,6 +107,8 @@ function pair(argv) {
   const file = resolve(args.file ?? "pairs.json");
   const bare = parseStepTokens(decodeLog(readFileSync(args.bare)));
   const lean = parseStepTokens(decodeLog(readFileSync(args.lean)));
+  if (!isUsableArm(bare)) fail(`${args.bare} has no step_finish events; a provider failure is not a run`);
+  if (!isUsableArm(lean)) fail(`${args.lean} has no step_finish events; a provider failure is not a run`);
   const pairs = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : [];
   const row = {
     task: args.task,

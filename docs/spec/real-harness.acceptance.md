@@ -48,6 +48,12 @@ Scenario: Malformed lines are ignored
   When the log is parsed
   Then steps is 1
   And total equals that step's five token classes
+
+Scenario: A provider failure is not a zero-token run
+  Given a log containing only an error event and no step_finish
+  When the pair command is asked to record it
+  Then the command refuses
+  And no pair row is written
 ```
 
 Proven by: `packages/eval/test/real-harness.test.js` ("parseStepTokens ...").

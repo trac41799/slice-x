@@ -40,6 +40,7 @@ target. The >50% claim is not supported.
 | delegation | `3ea4fa91` | `backend/src/agent/presales_lead.py` | `test_lead.py::test_builder_delegation_authorizes_pinned_sources`, `test_delegation_lanes.py` |
 | telemetry | `6485d5d8` | `agui_stream.py`, `presales_lead.py`, `run_event_evidence.py` | `test_telemetry_pair_integrity.py`, `test_run_timeline_contract.py` |
 | orchestrator | `357d8f36f` | `orchestrator/skills.py`, `live_runtime.py` | `test_simple_graph_authoring_quality.py` (38 passed; one environment failure named) |
+| truncation | `0b739e4e0` | `backend/src/agent/live_runtime.py` | `test_evidence_truncation_benchmark.py` (1 passed) |
 
 All three tasks passed their gates. The first two test files were
 byte-identical to the fix commit after every run. The orchestrator lean tree
@@ -59,6 +60,7 @@ missing hash is recorded as unverified, not assumed.
 | telemetry | lean-search | 24 | 2,115,184 | **+349%** | 19 passed |
 | orchestrator | bare | 16 | 499,349 | — | 38 passed |
 | orchestrator | lean-3 | 17 | 289,698 | **-42.0%** | 38 passed |
+| truncation | bare | 43 | 1,584,386 | — | 1 passed |
 
 **Three-task total (lean-3 run 2):** 2,831,815 → 1,510,552 = **-46.7%**,
 steps 62 → 54. **Two-task total:** 2,332,466 → 1,220,854 = **-47.7%**; with
@@ -86,6 +88,23 @@ times. The target gate refuses on the aggregate and on the missing
 orchestrator hash; the consistency flag names the telemetry regression. No
 >50% claim is made.
 
+
+## Task 4 - evidence truncation (`0b739e4e0`)
+
+Gate: `tests/test_evidence_truncation_benchmark.py`. RED before the fix:
+1 failed (non-truncation rate 0.6 != 1.0). Fix commit: 1 passed.
+
+| Arm | Steps | Total tokens | vs bare | Quality | Tests |
+|---|---:|---:|---:|---|---|
+| bare | 43 | 1,584,386 | — | 1 passed | SHA unchanged |
+
+The bare run's 43 steps include detours caused by the global harness: the
+project rules (lint, rules render), a missing `ruff`, and a Python 3.14 default
+environment. That is the real bare cost, not a clean baseline.
+
+The first launcher batch (trunc-lean, turnplan-bare, turnplan-lean) failed with
+`Unexpected server error` before the first step. Those attempts are not counted;
+the arms were retried.
 
 ## Why the tasks disagree
 
