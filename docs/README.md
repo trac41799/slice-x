@@ -19,7 +19,7 @@ Read in order. Each doc is normative unless marked otherwise.
 | [12-l2-runner](12-l2-runner.md) | How does the lean L2 runner bound surface and history? |
 | [13-monitoring](13-monitoring.md) | How do I see token savings for a live session? |
 | [14-distribution](14-distribution.md) | How do I install this in OpenCode, Codex, Claude Code, Antigravity, or Pi? |
-| [15-gui](15-gui.md) | Is there an optional dashboard, and which harnesses can suggest it? |
+| [15-gui](15-gui.md) | Is there an optional dashboard or native panel, and which harnesses can suggest it? |
 | [spec/runtime.spec](spec/runtime.spec.md) | What behavior is agreed for v0.2? |
 | [spec/x-plane.spec](spec/x-plane.spec.md) | Tool surface, Code Mode, router, and total-token budgets |
 | [spec/real-harness.spec](spec/real-harness.spec.md) | How is >50% on real merged work defined and gated? |

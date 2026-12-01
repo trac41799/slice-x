@@ -10,6 +10,7 @@ import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decodeLog, parseStepTokens, stepStats } from "../packages/eval/src/real-harness.js";
+import { summarizeMetrics as summarizeRecords } from "../packages/desktop-gui/src/summary.js";
 
 export function readJsonl(path) {
   if (!path || !existsSync(path)) return [];
@@ -26,107 +27,13 @@ export function readJsonl(path) {
   return records;
 }
 
-function emptyTool() {
-  return { calls: 0, reduced: 0, before: 0, after: 0, saved: 0, savedPercent: 0, byTool: {} };
-}
-
-function emptyBudget(budgetTokens) {
-  return {
-    tokens: budgetTokens,
-    turns: 0,
-    overBudget: 0,
-    infeasible: 0,
-    boundaries: 0,
-    maxBefore: 0,
-    maxAfterTotal: 0,
-    headroom: budgetTokens,
-    lastTurn: null,
-    lastPrefix: null,
-  };
-}
-
 /**
- * Pure summarizer. Records are the JSONL lines written by the plugin:
- * - tool: { tool, reduced, tokensBefore, tokensAfter, saved }
- * - budget: { hook: "messages.transform", ... }
- * - system: { hook: "system.transform", before, after }
+ * The records are the JSONL lines written by the plugin. The shared summarizer
+ * owns the tool, budget and session fields; this wrapper adds the provider
+ * steps when a run log is supplied.
  */
 export function summarizeMetrics(records, { logText = "", budgetTokens = 16000 } = {}) {
-  const tool = emptyTool();
-  const budget = emptyBudget(budgetTokens);
-  const system = { calls: 0, before: 0, after: 0, saved: 0 };
-  const sessions = new Map();
-
-  const session = (id) => {
-    const key = id || "unknown";
-    if (!sessions.has(key)) {
-      sessions.set(key, {
-        sessionID: key,
-        toolCalls: 0,
-        toolSaved: 0,
-        budgetTurns: 0,
-        maxAfterTotal: 0,
-        overBudget: 0,
-        boundaries: 0,
-        lastTs: "",
-      });
-    }
-    return sessions.get(key);
-  };
-
-  for (const record of records ?? []) {
-    if (!record || typeof record !== "object") continue;
-    const ts = typeof record.ts === "string" ? record.ts : "";
-    if (record.hook === "messages.transform") {
-      const after = Number(record.afterTotalTokens ?? 0);
-      budget.turns += 1;
-      budget.maxBefore = Math.max(budget.maxBefore, Number(record.beforeTokens ?? 0));
-      budget.maxAfterTotal = Math.max(budget.maxAfterTotal, after);
-      if (record.overBudget) budget.overBudget += 1;
-      if (record.infeasible) budget.infeasible += 1;
-      if (record.boundary) budget.boundaries += 1;
-      if (record.turn !== undefined) budget.lastTurn = record.turn;
-      if (record.prefixHash) budget.lastPrefix = record.prefixHash;
-      const row = session(record.sessionID);
-      row.budgetTurns += 1;
-      row.maxAfterTotal = Math.max(row.maxAfterTotal, after);
-      if (record.overBudget) row.overBudget += 1;
-      if (record.boundary) row.boundaries += 1;
-      if (ts > row.lastTs) row.lastTs = ts;
-      continue;
-    }
-    if (record.hook === "system.transform") {
-      system.calls += 1;
-      system.before += Number(record.before ?? 0);
-      system.after += Number(record.after ?? 0);
-      continue;
-    }
-    if (record.tool && Number.isFinite(Number(record.tokensBefore))) {
-      const before = Number(record.tokensBefore ?? 0);
-      const after = Number(record.tokensAfter ?? 0);
-      const saved = Math.max(0, Number(record.saved ?? before - after));
-      tool.calls += 1;
-      tool.before += before;
-      tool.after += after;
-      tool.saved += saved;
-      if (record.reduced) tool.reduced += 1;
-      const key = String(record.tool);
-      tool.byTool[key] ??= { calls: 0, saved: 0, before: 0, after: 0 };
-      tool.byTool[key].calls += 1;
-      tool.byTool[key].before += before;
-      tool.byTool[key].after += after;
-      tool.byTool[key].saved += saved;
-      const row = session(record.sessionID);
-      row.toolCalls += 1;
-      row.toolSaved += saved;
-      if (ts > row.lastTs) row.lastTs = ts;
-    }
-  }
-
-  tool.savedPercent = tool.before > 0 ? (tool.saved / tool.before) * 100 : 0;
-  system.saved = Math.max(0, system.before - system.after);
-  budget.headroom = budget.tokens - budget.maxAfterTotal;
-
+  const summary = summarizeRecords(records, { budgetTokens });
   let steps = null;
   if (logText) {
     try {
@@ -145,16 +52,7 @@ export function summarizeMetrics(records, { logText = "", budgetTokens = 16000 }
       steps = null;
     }
   }
-
-  return {
-    generatedAt: new Date().toISOString(),
-    budgetTokens,
-    tool,
-    budget,
-    system,
-    sessions: [...sessions.values()].sort((a, b) => String(b.lastTs).localeCompare(String(a.lastTs))),
-    steps,
-  };
+  return { ...summary, steps };
 }
 
 function escapeHtml(value) {

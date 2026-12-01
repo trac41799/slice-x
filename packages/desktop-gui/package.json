@@ -1,0 +1,28 @@
+{
+  "name": "@slice-x/opencode-desktop",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Native slice-x savings panel for OpenCode Desktop 2.2+ plus the summary RPC.",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./src/server.js",
+  "exports": {
+    ".": "./src/server.js",
+    "./server": "./src/server.js",
+    "./gui-experimental": "./gui.cjs"
+  },
+  "files": [
+    "src",
+    "gui.cjs"
+  ],
+  "peerDependencies": {
+    "@opencode/plugin": ">=2.0.28"
+  },
+  "peerDependenciesMeta": {
+    "@opencode/plugin": {
+      "optional": true
+    }
+  }
+}
