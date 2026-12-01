@@ -103,6 +103,8 @@ export function compareArm(bare, lean) {
     stepDelta: lean.steps - bare.steps,
     bareP50: stepStats(bare).p50,
     leanP50: stepStats(lean).p50,
+    bareP95: stepStats(bare).p95,
+    leanP95: stepStats(lean).p95,
     bareMax: stepStats(bare).max,
     leanMax: stepStats(lean).max,
   };

@@ -160,7 +160,8 @@ function report(argv) {
     for (const row of summary.rows) {
       const hashState = !row.testsUnchanged ? "CHANGED" : row.testsVerified ? "unchanged" : "unverified";
       const p50 = row.bareP50 || row.leanP50 ? `  p50 ${row.bareP50}->${row.leanP50}` : "";
-      console.log(`  ${row.task.padEnd(28)} ${row.percent.toFixed(1).padStart(7)}%  steps ${row.bareSteps}->${row.leanSteps}${p50}  quality ${row.qualityOk ? "ok" : "FAIL"}  tests ${hashState}`);
+      const p95 = row.bareP95 || row.leanP95 ? `  p95 ${row.bareP95}->${row.leanP95}` : "";
+      console.log(`  ${row.task.padEnd(28)} ${row.percent.toFixed(1).padStart(7)}%  steps ${row.bareSteps}->${row.leanSteps}${p50}${p95}  quality ${row.qualityOk ? "ok" : "FAIL"}  tests ${hashState}`);
     }
     console.log(`bootstrap 95% [${interval.lo.toFixed(1)}%, ${interval.hi.toFixed(1)}%] over ${interval.resamples} resamples`);
     console.log(`gate ${verdict.verified ? "PASS" : "FAIL"}${verdict.reasons.length ? `: ${verdict.reasons.join("; ")}` : ""}`);

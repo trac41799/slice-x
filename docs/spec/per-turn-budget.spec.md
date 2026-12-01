@@ -60,10 +60,10 @@ failure-frame path did not run on this task
 
 ## 3. Requirements
 
-**R1 - Hard cap.** For every budgeted step, the assembled view estimate plus
-`S` and `T` must satisfy `afterTotalTokens <= B`. The estimator uses
-`ceil(chars / 4)` and a `safetyRatio` of 0.9. Actual provider tokens are checked
-post hoc; see R16.
+**R1 - Hard cap.** For every budgeted step that is not marked `infeasible`, the
+assembled view estimate plus `S` and `T` must satisfy
+`afterTotalTokens <= B`. The estimator uses `ceil(chars / 4)` and a
+`safetyRatio` of 0.9. Actual provider tokens are checked post hoc; see R16.
 
 **R2 - Preserve the current request.** The last user message's text parts are
 kept byte-identical. They are never digested, replaced, or reordered after the
@@ -149,6 +149,12 @@ the cap from changing the summary source.
 
 Per-task regressions are reported individually. An aggregate pass does not
 erase a task regression above 10%.
+
+The existing `gate()` covers the sample, aggregate, quality and hash
+conditions. The per-step ceiling and the hook-record condition are the
+`budgetGate` ticket (T8); until it lands, a budgeted claim must report those
+checks manually from `stepStats` and the JSONL records. The single-task probe
+reports them explicitly rather than claiming a gate pass.
 
 ## 4. Mechanism
 

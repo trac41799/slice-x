@@ -70,7 +70,7 @@ The paired report against the preserved bare log:
 
 ```text
 tasks 1  bare 1584386  lean 264327  -83.3%  steps 43->25
-  truncation-budget              -83.3%  steps 43->25  p50 32449->10514  quality ok  tests unchanged
+  truncation-budget              -83.3%  steps 43->25  p50 32449->10514  p95 57024->12051  quality ok  tests unchanged
 bootstrap 95% [-83.3%, -83.3%] over 2000 resamples
 gate FAIL: sample: 1 < 3 tasks
 consistency PASS: no task regressions
