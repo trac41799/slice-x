@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import {
   parseStepTokens,
   compareArm,
@@ -11,6 +13,7 @@ import {
   gate,
   hashFiles,
   verifyHashes,
+  decodeLog,
 } from "../src/real-harness.js";
 
 function finish(tokens) {
@@ -101,6 +104,54 @@ test("gate requires at least 50% aggregate, no regressions, no quality failures"
   assert.equal(gate({ ...ok, qualityFailures: ["t"] }).verified, false);
   assert.equal(gate({ ...ok, dirtyTests: ["t"] }).verified, false);
   assert.equal(gate({ ...ok, tasks: 0 }).verified, false);
+});
+
+test("decodeLog handles the UTF-16LE logs written by the Windows harness", () => {
+  const text = log([{ input: 5, output: 1 }]);
+  const utf16 = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(text, "utf16le")]);
+  assert.equal(decodeLog(utf16), text);
+  assert.equal(decodeLog(Buffer.from(text, "utf8")), text);
+  assert.equal(decodeLog(utf16).replace(/^\uFEFF/, ""), text);
+});
+
+test("prepare restores parent sources, keeps fix tests, and hides project instructions", () => {
+  const repo = mkdtempSync(join(tmpdir(), "slicex-prep-"));
+  const task = mkdtempSync(join(tmpdir(), "slicex-task-"));
+  const ref = mkdtempSync(join(tmpdir(), "slicex-ref-"));
+  const git = (args) => {
+    const result = spawnSync("git", ["-C", repo, "-c", "user.name=Test", "-c", "user.email=t@example.com", ...args]);
+    assert.equal(result.status, 0, String(result.stderr));
+  };
+  const init = spawnSync("git", ["init", repo]);
+  assert.equal(init.status, 0, String(init.stderr));
+  mkdirSync(join(repo, "src"));
+  mkdirSync(join(repo, "tests"));
+  mkdirSync(join(repo, ".opencode"));
+  writeFileSync(join(repo, "src", "app.py"), "VALUE = 1\n");
+  writeFileSync(join(repo, "tests", "test_app.py"), "from src.app import VALUE\nassert VALUE == 2\n");
+  writeFileSync(join(repo, ".opencode", "config.json"), "{}\n");
+  writeFileSync(join(repo, "AGENTS.md"), "project rules\n");
+  git(["add", "."]);
+  git(["commit", "-m", "parent"]);
+  writeFileSync(join(repo, "src", "app.py"), "VALUE = 2\n");
+  writeFileSync(join(repo, "tests", "test_app.py"), "from src.app import VALUE\nassert VALUE == 2\n# fix test\n");
+  git(["add", "."]);
+  git(["commit", "-m", "fix"]);
+
+  const script = fileURLToPath(new URL("../../../scripts/real-harness.mjs", import.meta.url));
+  const prepared = spawnSync(process.execPath, [script, "prepare", "--repo", repo, "--fix", "HEAD", "--sources", "src/app.py", "--out", task, "--ref", ref, "--tests", "tests/test_app.py", "--lean"], { encoding: "utf8" });
+  assert.equal(prepared.status, 0, prepared.stderr);
+
+  assert.equal(readFileSync(join(task, "src", "app.py"), "utf8").replace(/\r\n/g, "\n"), "VALUE = 1\n");
+  assert.match(readFileSync(join(task, "tests", "test_app.py"), "utf8"), /fix test/);
+  assert.equal(
+    readFileSync(join(ref, "tests", "test_app.py"), "utf8").replace(/\r\n/g, "\n"),
+    readFileSync(join(repo, "tests", "test_app.py"), "utf8").replace(/\r\n/g, "\n"),
+  );
+  assert.equal(existsSync(join(task, ".opencode")), false);
+  assert.equal(existsSync(join(task, ".opencode.hidden")), true);
+  assert.equal(existsSync(join(task, "AGENTS.md")), false);
+  assert.equal(existsSync(join(task, "AGENTS.md.hidden")), true);
 });
 
 test("hashFiles and verifyHashes compare test files byte for byte", () => {

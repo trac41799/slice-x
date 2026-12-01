@@ -57,6 +57,23 @@ commit after every run.
 **Two-task total (lean-3 run 2):** 2,332,466 → 1,220,854 = **−47.7%**.
 With lean-3 run 1: **−54.9%**. The result straddles the target.
 
+### The gate refuses this result
+
+`scripts/real-harness.mjs report` on the two pairs prints:
+
+```text
+tasks 2  bare 2332466  lean 1220854  -47.7%  steps 46->37
+  delegation                     -61.9%  steps 31->18  quality ok  tests unchanged
+  telemetry                        8.7%  steps 15->19  quality ok  tests unchanged
+bootstrap 95% [-61.9%, 8.7%] over 2000 resamples
+gate FAIL: sample: 2 < 3 tasks; aggregate: -47.7% > -50%; regressions: telemetry
+```
+
+The two-task bootstrap interval is the two observed points, which is the
+honest statement of what two tasks can support. The claim gate (ADR-0016)
+rejects the result for three named reasons, so no >50% claim is made.
+
+
 ## Why the two tasks disagree
 
 The fixed surface is much smaller in the lean arms:

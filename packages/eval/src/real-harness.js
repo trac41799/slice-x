@@ -40,6 +40,17 @@ export function parseStepTokens(input) {
   return sum;
 }
 
+// The Windows harness writes UTF-16LE with a BOM via Tee-Object; the same
+// parser must also accept plain UTF-8 pipeline output.
+export function decodeLog(buffer) {
+  if (typeof buffer === "string") return buffer.replace(/^\uFEFF/, "");
+  const bytes = Buffer.from(buffer);
+  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+    return bytes.subarray(2).toString("utf16le");
+  }
+  return bytes.toString("utf8").replace(/^\uFEFF/, "");
+}
+
 export function compareArm(bare, lean) {
   const percent = bare.total === 0 ? 0 : ((lean.total - bare.total) / bare.total) * 100;
   return {

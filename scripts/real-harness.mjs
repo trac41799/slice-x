@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 // Reproducible S2 ("revert the fix") real-harness runs.
 //
 //   node scripts/real-harness.mjs prepare --repo <git-repo> --fix <sha> \
@@ -18,6 +18,7 @@ import {
   gate,
   hashFiles,
   verifyHashes,
+  decodeLog,
 } from "../packages/eval/src/real-harness.js";
 
 function fail(message) {
@@ -96,22 +97,22 @@ function prepare(argv) {
 
 function analyze(argv) {
   const args = options(argv);
-  const rows = args._.map((path) => ({ path, ...parseStepTokens(readFileSync(path, "utf8")) }));
+  const rows = args._.map((path) => ({ path, ...parseStepTokens(decodeLog(readFileSync(path))) }));
   console.log(JSON.stringify(rows, null, 2));
 }
 
 function pair(argv) {
   const args = options(argv);
   const file = resolve(args.file ?? "pairs.json");
-  const bare = parseStepTokens(readFileSync(args.bare, "utf8"));
-  const lean = parseStepTokens(readFileSync(args.lean, "utf8"));
+  const bare = parseStepTokens(decodeLog(readFileSync(args.bare)));
+  const lean = parseStepTokens(decodeLog(readFileSync(args.lean)));
   const pairs = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : [];
   const row = {
     task: args.task,
     bare,
     lean,
-    qualityOk: args["quality-ok"] !== false,
-    testsUnchanged: args["tests-unchanged"] !== false,
+    qualityOk: !args["quality-fail"],
+    testsUnchanged: !args["tests-changed"],
     ...compareArm(bare, lean),
   };
   const index = pairs.findIndex((item) => item.task === row.task);
@@ -126,7 +127,7 @@ function hash(argv) {
   const paths = list(args.paths);
   const actual = hashFiles(resolve(args.root), paths);
   if (args.expect) {
-    const expected = JSON.parse(readFileSync(resolve(args.expect), "utf8"));
+    const expected = JSON.parse(decodeLog(readFileSync(resolve(args.expect))));
     const ok = verifyHashes(resolve(args.root), paths, expected);
     console.log(ok ? "UNCHANGED" : "CHANGED");
     process.exit(ok ? 0 : 1);
@@ -163,3 +164,4 @@ if (!commands[command]) {
   fail("usage: real-harness.mjs <prepare|analyze|pair|hash|report> ...");
 }
 commands[command](rest);
+
