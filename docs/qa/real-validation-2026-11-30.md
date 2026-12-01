@@ -5,6 +5,12 @@
 **Model:** `opencode-go/deepseek-v4.1-flash` · **OpenCode:** `run --format json --auto`.
 **Result:** quality gate **PASS** in every completed run (15/15 in the isolated run); L1 efficiency is **−7.3% total / −3.6% per step**, far below 50%. L2 is the surface/history lever.
 
+**Clean-baseline note (2026-12-01):** the global OpenCode plugin did not exist
+during this run (created 19:08; the isolated run was at 15:27), so the bare arm
+had no L1. The −7.3% is a clean L1 effect. The 2026-12-01 rerun is confounded
+because the global plugin is now installed in both arms; see
+`rerun-2026-12-01.md`.
+
 ## What was tested
 
 Five reversible behavioral regressions in real source, each in a fresh copy of

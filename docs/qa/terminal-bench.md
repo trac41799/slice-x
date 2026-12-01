@@ -4,7 +4,9 @@
 
 **Status:** four trials ran on the OpenCode arm with
 `opencode-go/deepseek-v4.1-flash`; **no TB 4.0 task was solved and no score is
-claimed**. The paired task showed identical quality and a token increase driven
+claimed**. Because the Harbor container has no host global plugin, this was a
+clean no-L1 vs L1 comparison; it showed no quality gain and a longer slice-x
+trajectory on the paired task. The paired task showed identical quality and a token increase driven
 by a longer trajectory. This was an **L1-only** test: Harbor runs the stock
 OpenCode surface, so the plugin could only reduce tool outputs above 4K tokens;
 the L2 surface/history replacement was not wired into the TB agent. Full record:

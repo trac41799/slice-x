@@ -73,10 +73,12 @@ Mode; OpenCode's plugin API cannot hide built-in tool schemas. The paired pilot
 measured 4/4 acceptance in both arms, 6.3% fewer total context tokens (confounded
 by the global `sqz` plugin; re-run pending), and 52.0% fewer working-set tokens
 (diagnostic). The real-repo gate (5 regressions in `optcompact`) kept acceptance
-in every completed run; the isolated 15-pair run measured **15/15 quality,
-−7.3% total, −3.6% per step, CI spanning zero**. A fresh 5-pair rerun measured
-**5/5 accepted, −4.7% total, −1.5% per step**, with one reduced call (788
-tokens). L1 is quality-preserving, not a 50% mechanism. The >50% target is met by the **L2 lean runner** in
+in every completed run; the clean 15-pair run measured **15/15 quality,
+−7.3% total, −3.6% per step, CI spanning zero** (the global plugin did not
+exist yet). A fresh 5-pair rerun is **confounded**: the "bare" arm already
+loaded the now-installed global plugin, so its −4.7% is one instance vs two,
+not a clean L1 effect; the direct saving was one call and 788 tokens. L1 is
+quality-preserving, not a 50% mechanism. The >50% target is met by the **L2 lean runner** in
 `packages/agent`: an isolated config with a small tool surface, bounded chunks,
 and state on disk. On the same 5 tasks × 2 repeats it measured **10/10 accepted,
 4,112,300 → 731,253 tokens (−82.2%)**, per-step 65,275 → 9,622 (−85.3%), pair
