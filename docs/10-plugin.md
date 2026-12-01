@@ -122,5 +122,22 @@ The plugin never silently drops a plane. Every degradation is recorded in the ma
 ## Non-goals
 
 - Model routing, prompt content, UI, training.
+
+## Deployment guards (2026-12-01)
+
+OpenCode auto-discovers `~/.config/opencode/plugins/*` and also merges a project
+plugin. Installing both creates two instances and double-records every tool call.
+The plugin now:
+
+- deduplicates instances by project directory (`globalThis.__sliceXPluginDirs`);
+- skips a tool result already tagged `output.metadata.slicex`;
+- skips `read` results, because slicing a bounded read forces a second read;
+- honors `SLICE_X_DISABLE=1` (returns no hooks);
+- honors `SLICE_X_HOME=<dir>` for artifacts and metrics, so `.slicex/` can live
+  outside the project worktree;
+- removes its directory from the singleton set on `dispose`.
+
+Use `SLICE_X_DISABLE=1` in the bare arm of any A/B. Use `SLICE_X_HOME` in
+benchmark containers so the target repository never sees `.slicex/`.
 - Re-implementing summarization; the harness or model adapter owns the prompt.
 - Absorbing OptCompact's adapters; they remain available for standalone use.

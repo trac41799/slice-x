@@ -1,5 +1,5 @@
 import { appendFileSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { DEFAULT_POLICY, SliceXRuntime, assessCapabilities, estimateTokens } from "@slice-x/runtime";
 import { artifactDirFor, compactionContext, reduceToolOutput } from "./reduce.js";
 
@@ -33,9 +33,24 @@ function writeMetric(dir, value) {
  * earlier turns, so a rewrite would only add tokens.
  */
 export const SliceXPlugin = async (ctx, options = {}) => {
+  // A kill switch is needed for a clean A/B: the OpenCode loader may discover a
+  // global plugin and a project plugin in the same run.
+  if (process.env.SLICE_X_DISABLE === "1") return {};
+
+  // Deduplicate instances for the same project directory. Different projects
+  // still get their own hooks.
+  const directory = resolve(ctx.directory ?? ".");
+  const seen = (globalThis.__sliceXPluginDirs ??= new Set());
+  if (seen.has(directory)) return {};
+  seen.add(directory);
+
   const policy = options.policy ?? DEFAULT_POLICY;
-  const dataDir = join(ctx.directory ?? ".", ".slicex");
-  const artifactDir = artifactDirFor(ctx.directory ?? ".");
+  const dataDir = process.env.SLICE_X_HOME
+    ? resolve(process.env.SLICE_X_HOME)
+    : join(directory, ".slicex");
+  const artifactDir = process.env.SLICE_X_HOME
+    ? join(dataDir, "artifacts")
+    : artifactDirFor(directory);
   const sessions = new Map();
 
   const ensure = (sessionID, model = null) => {
@@ -73,6 +88,11 @@ export const SliceXPlugin = async (ctx, options = {}) => {
     "tool.execute.after": async (input, output) => {
       try {
         if (typeof output?.output !== "string") return;
+        // Another instance already wrapped this result.
+        if (output.metadata?.slicex) return;
+        // Bounded reads are how the model deliberately pages a file; slicing
+        // them forces a second read and costs more than it saves.
+        if (input.tool === "read") return;
         const session = ensure(input.sessionID);
         const before = estimateTokens(output.output);
         const result = reduceToolOutput({
@@ -160,6 +180,7 @@ export const SliceXPlugin = async (ctx, options = {}) => {
           logError(dataDir, error);
         }
       }
+      seen.delete(directory);
     },
   };
 };
