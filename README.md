@@ -121,6 +121,15 @@ unchanged, and **0 of 25 steps over 16K**. This is one task, not the five-task
 gate; no aggregate -50% claim is made
 (`docs/qa/per-turn-budget-truncation-2026-12-01.md`).
 
+The plugin's **tool-boundary reduction is automatic** once it is installed.
+The **per-turn budget is opt-in**: set `SLICE_X_TURN_BUDGET=16000` in the
+environment that starts OpenCode; `0` disables it. The optional read-only
+dashboard is a separate install and never enables the budget by itself:
+`npm run gui -- --dir . --open`. `npm run harness:detect` checks for
+OpenCode/Antigravity (GUI-capable) versus Claude Code/Codex/Pi (terminal
+stats), and the installer prints the same suggestion. See
+[docs/15-gui.md](docs/15-gui.md).
+
 The X-plane primitives for a future L2 harness are in place:
 `ToolSurface`, `CodeMode`, `ContextRouter`, and `assessCapabilities`. Their
 surface-budget check shows the measured 16K tool schemas and 17K system prefix

@@ -16,7 +16,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
   `scripts/spec-drift.mjs`. A single-task truncation probe measured
   **264,327 vs 971,491 tokens (-72.8%)** on the same lean surface, 25 vs 31
   steps, quality green, 0 of 25 steps over 16K. This is one task, not the
-  five-task gate (`docs/qa/per-turn-budget-truncation-2026-12-01.md`).
+  five-task gate (`docs/qa/per-turn-budget-truncation-2026-12-01.md`). The
+  budget is opt-in via `SLICE_X_TURN_BUDGET=16000`; tool-boundary reduction
+  remains automatic.
+- Optional read-only dashboard (`npm run gui`) over `.slicex/metrics.jsonl`
+  plus an optional run log: tool savings, per-turn budget records, sessions,
+  and provider step totals. `npm run harness:detect` detects OpenCode and
+  Antigravity as GUI-capable, and Claude Code, Codex, and Pi as CLI-only;
+  `install-harness --gui` writes only the optional OpenCode `/slicex-gui`
+  command (`docs/15-gui.md`).
 - `@slice-x/mcp`: portable stdio MCP proxy. One `mcp` tool fronts configured
   upstream servers; large results cross the execution boundary and return a
   handle plus an artifact path. Image parts are stored as files, never inlined

@@ -11,11 +11,13 @@ import { dirname, join, resolve } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { globalConfigPath } from "../packages/mcp/src/config.js";
+import { detectHarnesses, guiSuggestion } from "./detect-harness.mjs";
 
 export const HARNESSES = ["opencode", "codex", "claude", "antigravity", "pi"];
 export const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 export const serverEntry = join(repoRoot, "packages", "mcp", "src", "server.js");
 export const statsScript = join(repoRoot, "scripts", "session-stats.mjs");
+export const guiScript = join(repoRoot, "scripts", "slicex-gui.mjs");
 export const pluginEntry = join(repoRoot, "packages", "opencode", "src", "plugin.js");
 export const claudeHookEntry = join(repoRoot, "packages", "claude", "hook.mjs");
 export const piExtensionEntry = join(repoRoot, "packages", "pi", "src", "extension.js");
@@ -35,6 +37,18 @@ Run this read-only command with the shell tool and show its output verbatim:
 \`node "${statsScript}" --dir .\`
 
 If it reports no metrics, say the slice-x plugin is not installed in this project and stop. Do not edit files or invent numbers. The script itself calls \`opencode export\` when it needs the session total; do not call it separately.
+`;
+}
+
+export function opencodeGuiCommand() {
+  return `---
+description: Open the optional slice-x savings dashboard
+---
+Run this read-only command with the shell tool and report the URL:
+
+\`node "${guiScript}" --dir . --port 17873 --detach\`
+
+The dashboard reads \`.slicex/metrics.jsonl\` and optional run logs; it does not edit files. Open the URL in the OpenCode desktop browser or a normal browser.
 `;
 }
 
@@ -116,6 +130,8 @@ export function render(harness) {
     return [
       `plugin:  ${join(home, ".config", "opencode", "plugins", "slice-x.ts")}`,
       `command: ${join(home, ".config", "opencode", "command", "slicex-stats.md")}`,
+      `optional dashboard: node "${guiScript}" --dir . --open`,
+      `optional gui command: ${join(home, ".config", "opencode", "command", "slicex-gui.md")} (use --gui)`,
       "optional opencode.json block:",
       JSON.stringify({ mcp: { slicex: opencodeMcp() } }, null, 2),
     ].join("\n");
@@ -124,18 +140,24 @@ export function render(harness) {
     return [
       `config: ${antigravityConfigPath()}`,
       JSON.stringify({ mcpServers: { slicex: antigravityEntry() } }, null, 2),
+      `optional dashboard: node "${guiScript}" --dir . --open (open in the integrated browser)`,
     ].join("\n");
   }
   if (harness === "claude") {
     return [
       `command: ${commandLine(harness)}`,
       `hook: ${claudeSettingsPath()} -> ${claudeHookCommand()}`,
+      "dashboard: terminal stats only; use session-stats.mjs",
     ].join("\n");
   }
   if (harness === "pi") {
-    return [`command: ${commandLine(harness)}`, `extension: ${piExtensionPath()}`].join("\n");
+    return [
+      `command: ${commandLine(harness)}`,
+      `extension: ${piExtensionPath()}`,
+      "dashboard: terminal stats only; use session-stats.mjs",
+    ].join("\n");
   }
-  return `command: ${commandLine(harness)}`;
+  return [`command: ${commandLine(harness)}`, "dashboard: terminal stats only; use session-stats.mjs"].join("\n");
 }
 
 export function antigravityConfigPath() {
@@ -260,7 +282,7 @@ function backup(path) {
   return target;
 }
 
-export function apply(harness, { project = process.cwd(), force = false } = {}) {
+export function apply(harness, { project = process.cwd(), force = false, gui = false } = {}) {
   if (harness === "opencode") {
     const plugin = join(home, ".config", "opencode", "plugins", "slice-x.ts");
     const command = join(home, ".config", "opencode", "command", "slicex-stats.md");
@@ -268,9 +290,17 @@ export function apply(harness, { project = process.cwd(), force = false } = {}) 
     mkdirSync(dirname(command), { recursive: true });
     writeFileSync(plugin, opencodePlugin());
     writeFileSync(command, opencodeCommand());
+    const written = [plugin, command];
+    let guiCommand = null;
+    if (gui) {
+      guiCommand = join(home, ".config", "opencode", "command", "slicex-gui.md");
+      mkdirSync(dirname(guiCommand), { recursive: true });
+      writeFileSync(guiCommand, opencodeGuiCommand());
+      written.push(guiCommand);
+    }
     const starter = writeStarter(harness, project);
     const global = writeGlobalStarter(harness);
-    return { written: [plugin, command], starter, global };
+    return { written, gui: guiCommand, starter, global };
   }
   if (harness === "antigravity") {
     const path = antigravityConfigPath();
@@ -324,12 +354,13 @@ export function plan(harnesses, { project = process.cwd() } = {}) {
 }
 
 function parseArgs(argv) {
-  const out = { harness: "all", project: process.cwd(), write: false, json: false };
+  const out = { harness: "all", project: process.cwd(), write: false, json: false, gui: false };
   for (let index = 0; index < argv.length; index += 1) {
     const value = argv[index];
     if (value === "--write") out.write = true;
     else if (value === "--json") out.json = true;
     else if (value === "--force") out.force = true;
+    else if (value === "--gui") out.gui = true;
     else if (value === "--harness") out.harness = argv[++index];
     else if (value === "--project") out.project = resolve(argv[++index]);
   }
@@ -345,15 +376,26 @@ function main() {
     process.exitCode = 1;
     return;
   }
+  const suggestion = guiSuggestion(detectHarnesses());
   if (args.write) {
     const results = {};
-    for (const harness of harnesses) results[harness] = apply(harness, { project: args.project, force: args.force });
-    console.log(JSON.stringify(results, null, 2));
+    for (const harness of harnesses) {
+      results[harness] = apply(harness, {
+        project: args.project,
+        force: args.force,
+        gui: args.gui,
+      });
+    }
+    console.log(JSON.stringify({ ...results, gui: suggestion }, null, 2));
+    if (!args.json) {
+      console.error(`GUI: ${suggestion.message}`);
+      console.error("Budget: tool savings are automatic; the 16K per-turn cap is opt-in (SLICE_X_TURN_BUDGET=16000).");
+    }
     return;
   }
   const out = plan(harnesses, { project: args.project });
   if (args.json) {
-    console.log(JSON.stringify(out, null, 2));
+    console.log(JSON.stringify({ ...out, gui: suggestion }, null, 2));
     return;
   }
   for (const harness of harnesses) {
@@ -362,7 +404,9 @@ function main() {
     console.log(`starter config: ${out[harness].starter}`);
     console.log(`importable servers: ${out[harness].servers.length}`);
   }
-  console.log("\nDry run. Re-run with --write to apply.");
+  console.log(`\nGUI: ${suggestion.message}`);
+  console.log("Budget: tool savings are automatic; the 16K per-turn cap is opt-in (SLICE_X_TURN_BUDGET=16000).");
+  console.log("\nDry run. Re-run with --write to apply. Add --gui for the optional OpenCode dashboard command.");
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) main();
