@@ -27,9 +27,11 @@ target. The >50% claim is not supported.
 - **Model:** `opencode-go/deepseek-v4.1-flash`.
 - **Tokens:** sum of `input + cache.read + cache.write + output + reasoning`
   from every `step_finish` in `opencode run --format=json`.
-- **Isolation:** the lean arms use a temporary `USERPROFILE`/`XDG_CONFIG_HOME`
-  so the global config, MCP servers and skills do not leak in. The bare arm
-  uses the real profile.
+- **Isolation:** the lean arms set `XDG_CONFIG_HOME` to an isolated config and
+  `XDG_DATA_HOME` to the user's real data directory, so provider auth and the
+  session DB stay available while global config, MCP servers and skills do not
+  leak in. Without the data home, a run fails before its first step. The bare
+  arm uses the real profile.
 - **Tests:** run with a fresh Python 3.13 venv plus the repository's existing
   site-packages; `TEMP`/`TMP` point at a writable directory.
 
@@ -102,9 +104,14 @@ The bare run's 43 steps include detours caused by the global harness: the
 project rules (lint, rules render), a missing `ruff`, and a Python 3.14 default
 environment. That is the real bare cost, not a clean baseline.
 
-The first launcher batch (trunc-lean, turnplan-bare, turnplan-lean) failed with
-`Unexpected server error` before the first step. Those attempts are not counted;
-the arms were retried.
+The first launcher batch failed before the first step. `trunc-lean` and
+`turnplan-lean` exposed a missing `XDG_DATA_HOME` in the recreated isolated
+profile: without the user's data directory, the provider call fails before any
+`step_finish`. `turnplan-bare` hit an `Unexpected server error` twice during a
+short window; a later identical invocation succeeded. All failed attempts are
+treated as infrastructure failures and retried, not counted. The lean launcher
+now sets `XDG_CONFIG_HOME` (isolated config) and `XDG_DATA_HOME` (shared auth
+and session DB).
 
 ## Why the tasks disagree
 

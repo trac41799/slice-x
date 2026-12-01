@@ -18,8 +18,11 @@ apply without trusting the author's summary.
    tests. The tests are RED before the agent starts. This gives a real task
    with a real oracle and no hidden-test guesswork.
 2. **Arms are paired per task.** Bare is the user's real OpenCode profile. Lean
-   is an isolated profile with the ADR-0015 surface. The same prompt and model
-   are used in both arms.
+   is an isolated profile with the ADR-0015 surface: `XDG_CONFIG_HOME` points at
+   the lean config, while `XDG_DATA_HOME` points at the user's data directory so
+   provider auth and the session DB remain available. Without the data home a
+   run fails before its first step. The same prompt and model are used in both
+   arms.
 3. **The token metric is fixed:** sum of `input + cache.read + cache.write +
    output + reasoning` over every `step_finish`.
 4. **Quality is the fix commit's tests.** The fix-commit pass count is recorded
