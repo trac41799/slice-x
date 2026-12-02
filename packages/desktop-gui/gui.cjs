@@ -152,7 +152,7 @@ function render(ctx, props) {
         element(
           "div",
           "opacity:.8;padding:8px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:8px;",
-          "The slice-x desktop RPC is unavailable. Restart OpenCode after installing @slice-x/opencode-desktop.",
+          "The slice-x desktop RPC is unavailable. Restart OpenCode after installing @trace-dev-417/opencode-desktop.",
         ),
       );
       status.textContent = String(error?.message ?? error);

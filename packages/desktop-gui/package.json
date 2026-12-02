@@ -1,5 +1,5 @@
 {
-  "name": "@slice-x/opencode-desktop",
+  "name": "@trace-dev-417/opencode-desktop",
   "version": "0.1.0",
   "type": "module",
   "description": "Native slice-x savings panel for OpenCode Desktop 2.2+ plus the summary RPC.",

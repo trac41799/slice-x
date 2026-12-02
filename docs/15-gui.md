@@ -6,7 +6,7 @@ neither is part of the benchmark evidence path.
 ## Native desktop panel (OpenCode Desktop 2.2+)
 
 OpenCode Desktop 2.2 and newer load a plugin GUI bundle through
-`@opencode/plugin/gui`. The `@slice-x/opencode-desktop` package uses it to add a
+`@opencode/plugin/gui`. The `@trace-dev-417/opencode-desktop` package uses it to add a
 **slice-x savings** command and a `slice-x` side-panel tab inside the app. The
 panel shows the same summary as the web dashboard, for the current session's
 project directory.
@@ -15,21 +15,24 @@ Verified against OpenCode Desktop 2.4.3 (`opencode-cli 2.4.3-x64`).
 
 ### Install
 
-1. Publish the package (maintainer step):
+1. Stage and publish the package (maintainer step):
 
    ```bash
-   npm publish --workspace @slice-x/opencode-desktop
+   npm stage publish --workspace @trace-dev-417/opencode-desktop --access public --tag latest
+   npm stage approve <stage-id>
    ```
 
-   The package sets `publishConfig.access: public`. Until it is published, a
-   registry spec cannot resolve; there is no supported local install path yet
-   (see the loader note below).
+   Staging uploads the tarball without a 2FA prompt; `approve` performs the
+   proof-of-presence check and makes the version live. The package sets
+   `publishConfig.access: public`. Until it is approved, a registry spec cannot
+   resolve; there is no supported local install path yet (see the loader note
+   below).
 
 2. Add the package to the **`plugins`** array in
    `~/.config/opencode/opencode.json`:
 
    ```json
-   { "plugins": ["@slice-x/opencode-desktop"] }
+   { "plugins": ["@trace-dev-417/opencode-desktop"] }
    ```
 
    The key is `plugins`, plural. A singular `plugin` key is ignored.
